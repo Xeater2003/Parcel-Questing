@@ -35,10 +35,10 @@ public class ContractScreen extends Screen {
 
     @Override
     protected void init() {
-        previous = addRenderableWidget(new FlatButton(left() + 8, top() + HEIGHT - 22, 20, 16, "<", FlatButton.Style.PLAIN, () -> turn(-1)));
-        next = addRenderableWidget(new FlatButton(left() + 58, top() + HEIGHT - 22, 20, 16, ">", FlatButton.Style.PLAIN, () -> turn(1)));
+        previous = addRenderableWidget(new FlatButton(left() + 8, top() + HEIGHT - 22, 20, 16, "<", FlatButton.Style.PLAIN, () -> turn(-1)).themed(Gui.Theme.BOARD));
+        next = addRenderableWidget(new FlatButton(left() + 58, top() + HEIGHT - 22, 20, 16, ">", FlatButton.Style.PLAIN, () -> turn(1)).themed(Gui.Theme.BOARD));
         addRenderableWidget(new VoiceButton(left() + 20, top() + 18 + 151,
-                () -> contracts.isEmpty() ? VoiceInfo.NONE : contracts.get(page).voice()));
+                () -> contracts.isEmpty() ? VoiceInfo.NONE : contracts.get(page).voice()).themed(Gui.Theme.BOARD));
         turn(0);
     }
 
@@ -53,7 +53,7 @@ public class ContractScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
         super.renderBackground(g, mouseX, mouseY, partial);
-        Gui.window(g, font, left(), top(), WIDTH, HEIGHT,
+        Gui.window(g, font, Gui.Theme.BOARD, left(), top(), WIDTH, HEIGHT,
                 contracts.size() > 1 ? "Contracts  " + (page + 1) + "/" + contracts.size() : "Contract");
     }
 
@@ -67,7 +67,7 @@ public class ContractScreen extends Screen {
             g.drawString(font, "No active tasks", x + 10, y + 26, Gui.TEXT, false);
             return;
         }
-        scroll = ContractPanel.draw(g, font, contracts.get(page), x + 6, y + 18, scroll, mouseX, mouseY);
+        scroll = ContractPanel.draw(g, font, Gui.Theme.BOARD, contracts.get(page), x + 6, y + 18, scroll, mouseX, mouseY);
     }
 
     @Override

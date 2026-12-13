@@ -1,6 +1,18 @@
 package io.github.xeater2003.parcels_questing.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.entity.LivingEntity;
+import java.util.List;
 import io.github.xeater2003.parcels_questing.ParcelsQuesting;
 import io.github.xeater2003.parcels_questing.data.DataLoader;
 import net.minecraft.client.Minecraft;
@@ -15,7 +27,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Trader skins from config/parcels_questing/skins, drawn flat from the front (slim model). */
+/** Trader skins from config/parcels_questing/skins: flat faces, and the 3D figure on contracts (slim model). */
 final class Skins {
     private static final ResourceLocation FALLBACK =
             ResourceLocation.withDefaultNamespace("textures/entity/player/slim/steve.png");
@@ -52,16 +64,48 @@ final class Skins {
         part(g, texture(name), x, y, 8, 8, scale, 8, 8, 40, 8);
     }
 
-    /** 14 x 32 pixels times scale. A hidden body is a black silhouette with the face showing. */
-    static void body(GuiGraphics g, String name, boolean hideBody, int x, int y, int scale) {
-        ResourceLocation skin = texture(name);
-        if (hideBody) g.setColor(0, 0, 0, 1);
-        part(g, skin, x + 3 * scale, y + 8 * scale, 8, 12, scale, 20, 20, 20, 36);
-        part(g, skin, x, y + 8 * scale, 3, 12, scale, 44, 20, 44, 36);
-        part(g, skin, x + 11 * scale, y + 8 * scale, 3, 12, scale, 36, 52, 52, 52);
-        part(g, skin, x + 3 * scale, y + 20 * scale, 4, 12, scale, 4, 20, 4, 36);
-        part(g, skin, x + 7 * scale, y + 20 * scale, 4, 12, scale, 20, 52, 4, 52);
-        g.setColor(1, 1, 1, 1);
-        face(g, name, x + 3 * scale, y, scale);
+    /** How far the body is turned away from facing the player, towards the contract text. */
+    private static final float BODY_TURN = -15;
+    private static PlayerModel<LivingEntity> model;
+
+    /**
+     * The trader as a 3D figure whose head follows the mouse. x is the middle of the figure and y the top of
+     * the head; scale is screen pixels per skin pixel (32 skin pixels tall). A hidden body is a black
+     * silhouette with the face showing.
+     */
+    static void body(GuiGraphics g, String name, boolean hideBody, int x, int y, int scale, int mouseX, int mouseY) {
+        if (model == null) {
+            model = new PlayerModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.PLAYER_SLIM), true);
+            model.young = false;
+        }
+        // Where the head should look: at the mouse, as if it were a little way in front of the screen.
+        float dx = mouseX - x;
+        float dy = mouseY - (y + 4 * scale);
+        float depth = 40 * scale;
+        float yaw = Math.clamp((float) Math.atan2(-dx, depth), -0.7f, 0.7f);
+        float pitch = Math.clamp((float) Math.atan2(dy, Math.hypot(dx, depth)), -0.4f, 0.4f);
+        model.head.yRot = yaw - (float) Math.toRadians(BODY_TURN);
+        model.head.xRot = pitch;
+        model.hat.copyFrom(model.head);
+
+        PoseStack pose = g.pose();
+        pose.pushPose();
+        // The model's origin is the neck; its units are sixteenths.
+        pose.translate(x, y + 8 * scale, 100);
+        pose.scale(16 * scale, 16 * scale, -16 * scale);
+        pose.mulPose(Axis.YP.rotationDegrees(BODY_TURN));
+        Lighting.setupForEntityInInventory();
+        VertexConsumer buffer = g.bufferSource().getBuffer(RenderType.entityTranslucent(texture(name)));
+        int color = hideBody ? 0xFF000000 : 0xFFFFFFFF;
+        for (ModelPart part : List.of(model.head, model.hat)) {
+            part.render(pose, buffer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        }
+        for (ModelPart part : List.of(model.body, model.jacket, model.rightArm, model.rightSleeve, model.leftArm,
+                model.leftSleeve, model.rightLeg, model.rightPants, model.leftLeg, model.leftPants)) {
+            part.render(pose, buffer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, color);
+        }
+        g.flush();
+        Lighting.setupFor3DItems();
+        pose.popPose();
     }
 }

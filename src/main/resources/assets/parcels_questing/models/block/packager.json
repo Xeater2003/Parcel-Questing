@@ -1,10 +1,10 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "minecraft:block/smooth_stone",
-    "side": "minecraft:block/smooth_stone",
-    "top": "minecraft:block/piston_top",
-    "front": "minecraft:block/dispenser_front"
+    "particle": "parcels_questing:block/machine_side",
+    "side": "parcels_questing:block/machine_side",
+    "front": "parcels_questing:block/packager_front",
+    "top": "parcels_questing:block/packager_top"
   },
   "elements": [
     {
@@ -20,7 +20,13 @@
       ],
       "faces": {
         "north": {
-          "texture": "#front"
+          "texture": "#front",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "south": {
           "texture": "#side"
@@ -32,7 +38,13 @@
           "texture": "#side"
         },
         "up": {
-          "texture": "#top"
+          "texture": "#top",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "down": {
           "texture": "#side"

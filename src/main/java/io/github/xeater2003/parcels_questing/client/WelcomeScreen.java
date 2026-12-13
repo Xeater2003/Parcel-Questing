@@ -25,7 +25,7 @@ public class WelcomeScreen extends Screen {
     }
 
     private void button(String label, int x, int y, int w, FlatButton.Style style, Runnable action) {
-        addRenderableWidget(new FlatButton(left() + x, top() + y, w, 18, label, style, action));
+        addRenderableWidget(new FlatButton(left() + x, top() + y, w, 18, label, style, action).themed(Gui.Theme.MAILBOX));
     }
 
     private void page(String next) {
@@ -58,7 +58,7 @@ public class WelcomeScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
         super.renderBackground(g, mouseX, mouseY, partial);
-        Gui.window(g, font, left(), top(), WIDTH, HEIGHT, title.getString());
+        Gui.window(g, font, Gui.Theme.MAILBOX, left(), top(), WIDTH, HEIGHT, title.getString());
         String text = mode == null
                 ? "Contracts belong to teams. Create your own or join a friend's to start delivering."
                 : mode.equals("create") ? "Pick a name for your team."

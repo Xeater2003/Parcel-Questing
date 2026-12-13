@@ -43,24 +43,20 @@ public final class ClientSetup {
         event.registerEntityRenderer(Logistics.DRONE.get(), DroneRenderer::new);
     }
 
-    /** Liquid energy looks like yellow water until the art pass. */
+    /** The textures of liquid energy. */
     @SubscribeEvent
     static void fluids(RegisterClientExtensionsEvent event) {
         event.registerFluidType(new IClientFluidTypeExtensions() {
             @Override
             public ResourceLocation getStillTexture() {
-                return ResourceLocation.withDefaultNamespace("block/water_still");
+                return ResourceLocation.fromNamespaceAndPath(ParcelsQuesting.MOD_ID, "block/liquid_energy_still");
             }
 
             @Override
             public ResourceLocation getFlowingTexture() {
-                return ResourceLocation.withDefaultNamespace("block/water_flow");
+                return ResourceLocation.fromNamespaceAndPath(ParcelsQuesting.MOD_ID, "block/liquid_energy_flow");
             }
 
-            @Override
-            public int getTintColor() {
-                return 0xFFFFD21F;
-            }
         }, Logistics.ENERGY_TYPE.get());
     }
 }

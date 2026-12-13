@@ -10,7 +10,7 @@
       "translate": "advancements.parcels_questing.root.desc"
     },
     "frame": "task",
-    "background": "minecraft:textures/block/stripped_oak_log.png",
+    "background": "parcels_questing:textures/item/advancement_background.png",
     "show_toast": false,
     "announce_to_chat": false
   },

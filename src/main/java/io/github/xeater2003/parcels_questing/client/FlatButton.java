@@ -10,18 +10,24 @@ class FlatButton extends Button {
     enum Style { PRIMARY, PLAIN, ROW }
 
     private final Style style;
+    private Gui.Theme theme = Gui.Theme.COMPUTER;
 
     FlatButton(int x, int y, int width, int height, String label, Style style, Runnable action) {
         super(x, y, width, height, Component.literal(label), b -> action.run(), DEFAULT_NARRATION);
         this.style = style;
     }
 
+    FlatButton themed(Gui.Theme theme) {
+        this.theme = theme;
+        return this;
+    }
+
     @Override
     protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partial) {
         boolean hot = active && isHoveredOrFocused();
         int fill = switch (style) {
-            case PRIMARY -> !active ? 0xFFB7C1D6 : hot ? 0xFF4A86F0 : Gui.ACCENT;
-            case PLAIN -> !active ? 0xFFEDEFF5 : hot ? 0xFFCBD8F5 : Gui.SOFT;
+            case PRIMARY -> !active ? 0xFFB9BCC4 : hot ? theme.accentHover() : theme.accent();
+            case PLAIN -> !active ? 0xFFEDEDEF : hot ? theme.edge() : theme.soft();
             case ROW -> hot ? 0xFFD6E4FF : 0xFFFFFFFF;
         };
         Gui.round(g, getX(), getY(), width, height, fill);

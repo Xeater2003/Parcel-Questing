@@ -21,8 +21,8 @@ public class MailboxScreen extends AbstractContainerScreen<MailboxMenu> {
 
     @Override
     protected void renderBg(GuiGraphics g, float partial, int mouseX, int mouseY) {
-        Gui.window(g, font, leftPos, topPos, imageWidth, imageHeight, title.getString());
-        Gui.slots(g, leftPos, topPos, menu.slots);
+        Gui.window(g, font, Gui.Theme.MAILBOX, leftPos, topPos, imageWidth, imageHeight, title.getString());
+        Gui.slots(g, Gui.Theme.MAILBOX, leftPos, topPos, menu.slots);
     }
 
     @Override
@@ -31,6 +31,6 @@ public class MailboxScreen extends AbstractContainerScreen<MailboxMenu> {
         g.drawString(font, "Outbox", 8, 69, Gui.MUTED, false);
         int seconds = menu.ticksLeft() / 20;
         String left = String.format("Next emptying in %02d:%02d", seconds / 60, seconds % 60);
-        g.drawString(font, left, imageWidth - 8 - font.width(left), 69, Gui.ACCENT, false);
+        g.drawString(font, left, imageWidth - 8 - font.width(left), 69, Gui.Theme.MAILBOX.accent(), false);
     }
 }

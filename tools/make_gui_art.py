@@ -118,11 +118,11 @@ def wallpaper():
             img.rect(x, y, 2, 2, rgb(rng.choice((0xffffff, 0xffe066, 0xff9db0, 0x9ad66a))))
     # A mailbox by the road.
     img.rect(428, 410, 6, 30, rgb(0x6b4a2b))
-    img.round(414, 388, 34, 24, 10, rgb(0x2f63c4))
-    img.rect(414, 404, 34, 8, rgb(0x2f63c4))
-    img.rect(419, 398, 14, 3, rgb(0x14295a))
-    img.rect(446, 376, 3, 24, rgb(0x8a1f1f))
-    img.rect(449, 376, 12, 9, rgb(0xe23c3c))
+    img.round(414, 388, 34, 24, 10, rgb(0xc1302c))
+    img.rect(414, 404, 34, 8, rgb(0xc1302c))
+    img.rect(419, 398, 14, 3, rgb(0x3a0d0c))
+    img.rect(446, 376, 3, 24, rgb(0x9a7a12))
+    img.rect(449, 376, 12, 9, rgb(0xf2c230))
     img.save("wallpaper.png")
 
 

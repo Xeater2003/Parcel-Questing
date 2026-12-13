@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/leather"
+    "layer0": "parcels_questing:item/sealed_parcel"
   }
 }

@@ -1,10 +1,10 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "minecraft:block/blue_terracotta",
-    "body": "minecraft:block/blue_terracotta",
-    "slot": "minecraft:block/black_concrete",
-    "flag": "minecraft:block/red_concrete"
+    "particle": "parcels_questing:block/mailbox_side",
+    "side": "parcels_questing:block/mailbox_side",
+    "front": "parcels_questing:block/mailbox_front",
+    "flag": "parcels_questing:block/mailbox_flag"
   },
   "elements": [
     {
@@ -15,59 +15,97 @@
       ],
       "to": [
         14,
-        11,
+        8,
         14
       ],
       "faces": {
         "north": {
-          "texture": "#body"
+          "texture": "#front",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "south": {
-          "texture": "#body"
+          "texture": "#side"
         },
         "east": {
-          "texture": "#body"
+          "texture": "#side"
         },
         "west": {
-          "texture": "#body"
+          "texture": "#side"
         },
         "up": {
-          "texture": "#body"
+          "texture": "#side"
         },
         "down": {
-          "texture": "#body"
+          "texture": "#side"
         }
       }
     },
     {
       "from": [
-        5,
-        6,
-        1.9
+        2.5,
+        8,
+        2
       ],
       "to": [
-        11,
-        8,
-        2.1
+        13.5,
+        10,
+        14
       ],
       "faces": {
         "north": {
-          "texture": "#slot"
+          "texture": "#side"
         },
         "south": {
-          "texture": "#slot"
+          "texture": "#side"
         },
         "east": {
-          "texture": "#slot"
+          "texture": "#side"
         },
         "west": {
-          "texture": "#slot"
+          "texture": "#side"
         },
         "up": {
-          "texture": "#slot"
+          "texture": "#side"
         },
         "down": {
-          "texture": "#slot"
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        10,
+        2
+      ],
+      "to": [
+        12,
+        11,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#side"
+        },
+        "down": {
+          "texture": "#side"
         }
       }
     },
@@ -75,12 +113,12 @@
       "from": [
         14,
         3,
-        8
+        7
       ],
       "to": [
         15,
         15,
-        10
+        8
       ],
       "faces": {
         "north": {
@@ -106,8 +144,8 @@
     {
       "from": [
         14,
-        12,
-        10
+        11,
+        8
       ],
       "to": [
         15,

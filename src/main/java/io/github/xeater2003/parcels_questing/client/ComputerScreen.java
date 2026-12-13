@@ -309,7 +309,7 @@ public class ComputerScreen extends Screen {
                 if (mail == null) {
                     if (state.mails().isEmpty()) text(g, "No e-mails", WINDOW_X + 8, CONTENT_Y + 6, Gui.MUTED);
                 } else if (mail.type().equals("CONTRACT")) {
-                    scroll = ContractPanel.draw(g, font, mail.contract().getFirst(), x + PANEL_X, y + CONTENT_Y - 2,
+                    scroll = ContractPanel.draw(g, font, Gui.Theme.COMPUTER, mail.contract().getFirst(), x + PANEL_X, y + CONTENT_Y - 2,
                             scroll, mouseX, mouseY);
                 } else {
                     int line = 0;
@@ -324,14 +324,14 @@ public class ComputerScreen extends Screen {
                     text(g, "No active tasks", WINDOW_X + 8, CONTENT_Y + 6, Gui.MUTED);
                 } else {
                     note = Math.clamp(note, 0, state.notes().size() - 1);
-                    scroll = ContractPanel.draw(g, font, state.notes().get(note), x + PANEL_X, y + CONTENT_Y - 2,
+                    scroll = ContractPanel.draw(g, font, Gui.Theme.COMPUTER, state.notes().get(note), x + PANEL_X, y + CONTENT_Y - 2,
                             scroll, mouseX, mouseY);
                     text(g, "Task " + (note + 1) + " of " + state.notes().size(), WINDOW_X + 10, CONTENT_Y + 171, Gui.MUTED);
                 }
             }
             case LOG -> {
                 if (openLog >= 0 && openLog < log().size()) {
-                    scroll = ContractPanel.draw(g, font, log().get(openLog).contract(), x + PANEL_X, y + CONTENT_Y - 2,
+                    scroll = ContractPanel.draw(g, font, Gui.Theme.COMPUTER, log().get(openLog).contract(), x + PANEL_X, y + CONTENT_Y - 2,
                             scroll, mouseX, mouseY);
                 } else if (log().isEmpty()) {
                     text(g, "Nothing yet", WINDOW_X + 8, CONTENT_Y + 26, Gui.MUTED);

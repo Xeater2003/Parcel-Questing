@@ -1,9 +1,9 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "minecraft:block/stripped_oak_log",
-    "box": "minecraft:block/stripped_oak_log",
-    "tape": "minecraft:block/white_concrete"
+    "particle": "parcels_questing:block/box_1_side",
+    "side": "parcels_questing:block/box_1_side",
+    "top": "parcels_questing:block/box_1_top"
   },
   "elements": [
     {
@@ -19,54 +19,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#box"
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "south": {
-          "texture": "#box"
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "east": {
-          "texture": "#box"
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "west": {
-          "texture": "#box"
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "up": {
-          "texture": "#box"
+          "texture": "#top",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "down": {
-          "texture": "#box"
-        }
-      }
-    },
-    {
-      "from": [
-        7,
-        0,
-        4.95
-      ],
-      "to": [
-        9,
-        6.05,
-        11.05
-      ],
-      "faces": {
-        "north": {
-          "texture": "#tape"
-        },
-        "south": {
-          "texture": "#tape"
-        },
-        "east": {
-          "texture": "#tape"
-        },
-        "west": {
-          "texture": "#tape"
-        },
-        "up": {
-          "texture": "#tape"
-        },
-        "down": {
-          "texture": "#tape"
+          "texture": "#top",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         }
       }
     }

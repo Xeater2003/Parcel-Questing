@@ -1,9 +1,9 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "minecraft:block/smooth_stone",
-    "base": "minecraft:block/smooth_stone",
-    "mark": "minecraft:block/yellow_concrete"
+    "particle": "parcels_questing:block/machine_side",
+    "side": "parcels_questing:block/machine_side",
+    "top": "parcels_questing:block/pad_top"
   },
   "elements": [
     {
@@ -19,118 +19,28 @@
       ],
       "faces": {
         "north": {
-          "texture": "#base"
+          "texture": "#side"
         },
         "south": {
-          "texture": "#base"
+          "texture": "#side"
         },
         "east": {
-          "texture": "#base"
+          "texture": "#side"
         },
         "west": {
-          "texture": "#base"
+          "texture": "#side"
         },
         "up": {
-          "texture": "#base"
+          "texture": "#top",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "down": {
-          "texture": "#base"
-        }
-      }
-    },
-    {
-      "from": [
-        4,
-        3,
-        4
-      ],
-      "to": [
-        6,
-        3.2,
-        12
-      ],
-      "faces": {
-        "north": {
-          "texture": "#mark"
-        },
-        "south": {
-          "texture": "#mark"
-        },
-        "east": {
-          "texture": "#mark"
-        },
-        "west": {
-          "texture": "#mark"
-        },
-        "up": {
-          "texture": "#mark"
-        },
-        "down": {
-          "texture": "#mark"
-        }
-      }
-    },
-    {
-      "from": [
-        10,
-        3,
-        4
-      ],
-      "to": [
-        12,
-        3.2,
-        12
-      ],
-      "faces": {
-        "north": {
-          "texture": "#mark"
-        },
-        "south": {
-          "texture": "#mark"
-        },
-        "east": {
-          "texture": "#mark"
-        },
-        "west": {
-          "texture": "#mark"
-        },
-        "up": {
-          "texture": "#mark"
-        },
-        "down": {
-          "texture": "#mark"
-        }
-      }
-    },
-    {
-      "from": [
-        6,
-        3,
-        7
-      ],
-      "to": [
-        10,
-        3.2,
-        9
-      ],
-      "faces": {
-        "north": {
-          "texture": "#mark"
-        },
-        "south": {
-          "texture": "#mark"
-        },
-        "east": {
-          "texture": "#mark"
-        },
-        "west": {
-          "texture": "#mark"
-        },
-        "up": {
-          "texture": "#mark"
-        },
-        "down": {
-          "texture": "#mark"
+          "texture": "#side"
         }
       }
     }

@@ -22,17 +22,26 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         return menu.kind == MachineMenu.BOX ? null : MachineKind.values()[menu.kind];
     }
 
+    private Gui.Theme theme() {
+        if (kind() == null) return Gui.Theme.CARDBOARD;
+        return switch (kind()) {
+            case PACKAGER -> Gui.Theme.PACKAGER;
+            case LIQUIFIER -> Gui.Theme.LIQUIFIER;
+            case DRONE_PAD -> Gui.Theme.DRONE;
+        };
+    }
+
     @Override
     protected void init() {
         super.init();
         if (kind() == MachineKind.LIQUIFIER) {
             addRenderableWidget(new FlatButton(leftPos + 70, topPos + 28, 36, 16, "<->", FlatButton.Style.PRIMARY,
-                    () -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, MachineMenu.MODE_BUTTON)));
+                    () -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, MachineMenu.MODE_BUTTON)).themed(theme()));
         }
     }
 
     private void bar(GuiGraphics g, int x, int amount, int color) {
-        Gui.round(g, leftPos + x, topPos + 22, 12, 60, Gui.SOFT);
+        Gui.round(g, leftPos + x, topPos + 22, 12, 60, theme().soft());
         int height = (int) (58L * amount / MachineBlockEntity.CAPACITY);
         g.fill(leftPos + x + 1, topPos + 81 - height, leftPos + x + 11, topPos + 81, color);
     }
@@ -53,8 +62,8 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
 
     @Override
     protected void renderBg(GuiGraphics g, float partial, int mouseX, int mouseY) {
-        Gui.window(g, font, leftPos, topPos, imageWidth, imageHeight, title.getString());
-        Gui.slots(g, leftPos, topPos, menu.slots);
+        Gui.window(g, font, theme(), leftPos, topPos, imageWidth, imageHeight, title.getString());
+        Gui.slots(g, theme(), leftPos, topPos, menu.slots);
         if (kind() == null) return;
         bar(g, 8, menu.data.get(0), 0xFFE5484D);
         if (kind() != MachineKind.DRONE_PAD) bar(g, 24, menu.data.get(1), 0xFFF2C230);

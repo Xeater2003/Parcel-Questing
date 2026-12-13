@@ -55,11 +55,11 @@ final class ContractPanel {
     }
 
     /** Returns the scroll position, kept within the text. */
-    static int draw(GuiGraphics g, Font font, ContractView view, int x, int y, int scroll, int mouseX, int mouseY) {
+    static int draw(GuiGraphics g, Font font, Gui.Theme theme, ContractView view, int x, int y, int scroll, int mouseX, int mouseY) {
         // Portrait card.
-        Gui.round(g, x + 6, y + 6, 68, 142, 0xFFBFD6F7);
-        g.fill(x + 7, y + 100, x + 73, y + 147, 0xFFA9C6F0);
-        Skins.body(g, view.skin(), view.hideBody(), x + 12, y + 14 + VoicePlayer.bob(view.voice()), 4);
+        Gui.round(g, x + 6, y + 6, 68, 142, theme.edge());
+        g.fill(x + 7, y + 100, x + 73, y + 147, theme.soft());
+        Skins.body(g, view.skin(), view.hideBody(), x + 40, y + 14 + VoicePlayer.bob(view.voice()), 4, mouseX, mouseY);
         String cue = VoicePlayer.cue(view.voice());
         boolean cueInText = !cue.isEmpty() && view.description().contains(cue);
 
@@ -69,7 +69,7 @@ final class ContractPanel {
             from = font.plainSubstrByWidth(from, WIDTH - TEXT_X - 6 - font.width("...")) + "...";
         }
         g.drawString(font, from, x + TEXT_X, y + 20, Gui.MUTED, false);
-        g.fill(x + TEXT_X, y + 32, x + WIDTH - 6, y + 33, Gui.SOFT);
+        g.fill(x + TEXT_X, y + 32, x + WIDTH - 6, y + 33, theme.soft());
 
         List<Line> lines = new ArrayList<>();
         int width = WIDTH - TEXT_X - 14;
@@ -88,7 +88,7 @@ final class ContractPanel {
             int lineY = y + 38 + i * 11;
             int textX = x + TEXT_X + 4;
             if (line.want() >= 0) {
-                g.fill(x + TEXT_X, lineY - 2, x + WIDTH - 6, lineY + 9, Gui.SOFT);
+                g.fill(x + TEXT_X, lineY - 2, x + WIDTH - 6, lineY + 9, theme.soft());
                 textX += 10;
                 var options = view.icons().get(line.want());
                 if (!options.isEmpty()) {
@@ -119,7 +119,7 @@ final class ContractPanel {
         for (int i = 0; i < view.rewards().size(); i++) {
             ItemStack reward = view.rewards().get(i);
             int rx = x + TEXT_X + 1 + i * 20;
-            Gui.slot(g, rx, y + 175);
+            Gui.slot(g, theme, rx, y + 175);
             g.renderItem(reward, rx, y + 175);
             g.renderItemDecorations(font, reward, rx, y + 175);
             if (mouseX >= rx && mouseX < rx + 16 && mouseY >= y + 175 && mouseY < y + 191) hovered = reward;

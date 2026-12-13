@@ -20,7 +20,7 @@ public class PackageScreen extends AbstractContainerScreen<PackageMenu> {
     protected void init() {
         super.init();
         seal = addRenderableWidget(new FlatButton(leftPos + imageWidth / 2 - 25, topPos + 45, 50, 17, "Seal", FlatButton.Style.PRIMARY,
-                () -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, PackageMenu.SEAL_BUTTON)));
+                () -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, PackageMenu.SEAL_BUTTON)).themed(Gui.Theme.CARDBOARD));
     }
 
     @Override
@@ -32,8 +32,8 @@ public class PackageScreen extends AbstractContainerScreen<PackageMenu> {
 
     @Override
     protected void renderBg(GuiGraphics g, float partial, int mouseX, int mouseY) {
-        Gui.window(g, font, leftPos, topPos, imageWidth, imageHeight, title.getString());
-        Gui.slots(g, leftPos, topPos, menu.slots);
+        Gui.window(g, font, Gui.Theme.CARDBOARD, leftPos, topPos, imageWidth, imageHeight, title.getString());
+        Gui.slots(g, Gui.Theme.CARDBOARD, leftPos, topPos, menu.slots);
     }
 
     @Override

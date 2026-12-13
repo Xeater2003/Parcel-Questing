@@ -1,10 +1,10 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "minecraft:block/blast_furnace_side",
-    "side": "minecraft:block/blast_furnace_side",
-    "top": "minecraft:block/blast_furnace_top",
-    "front": "minecraft:block/blast_furnace_front_on"
+    "particle": "parcels_questing:block/machine_side",
+    "side": "parcels_questing:block/machine_side",
+    "front": "parcels_questing:block/liquifier_front",
+    "top": "parcels_questing:block/liquifier_top"
   },
   "elements": [
     {
@@ -20,7 +20,13 @@
       ],
       "faces": {
         "north": {
-          "texture": "#front"
+          "texture": "#front",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "south": {
           "texture": "#side"
@@ -32,10 +38,16 @@
           "texture": "#side"
         },
         "up": {
-          "texture": "#top"
+          "texture": "#top",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "down": {
-          "texture": "#top"
+          "texture": "#side"
         }
       }
     }
