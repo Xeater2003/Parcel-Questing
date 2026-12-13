@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MTM"
+  ],
+  "key": {
+    "T": {
+      "item": "parcels_questing:cardboard_box_tier_3"
+    },
+    "M": {
+      "item": "minecraft:emerald"
+    }
+  },
+  "result": {
+    "id": "parcels_questing:cardboard_box_tier_4",
+    "count": 1
+  }
+}

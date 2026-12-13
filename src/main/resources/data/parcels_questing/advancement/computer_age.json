@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "parcels_questing:computer"
+    },
+    "title": {
+      "translate": "advancements.parcels_questing.computer_age"
+    },
+    "description": {
+      "translate": "advancements.parcels_questing.computer_age.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "parcels_questing:computer_age",
+      "conditions": {}
+    }
+  },
+  "parent": "parcels_questing:level_5"
+}

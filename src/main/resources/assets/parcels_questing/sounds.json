@@ -1,0 +1,42 @@
+{
+  "drone_fly": {
+    "subtitle": "subtitles.parcels_questing.drone_fly",
+    "sounds": [
+      {
+        "name": "minecraft:entity.bee.loop",
+        "type": "event",
+        "pitch": 1.6
+      }
+    ]
+  },
+  "drone_crash": {
+    "subtitle": "subtitles.parcels_questing.drone_crash",
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.explode",
+        "type": "event",
+        "pitch": 1.3
+      }
+    ]
+  },
+  "cash_register": {
+    "subtitle": "subtitles.parcels_questing.cash_register",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.bell",
+        "type": "event",
+        "pitch": 1.4
+      }
+    ]
+  },
+  "electrocute": {
+    "subtitle": "subtitles.parcels_questing.electrocute",
+    "sounds": [
+      {
+        "name": "minecraft:entity.lightning_bolt.impact",
+        "type": "event",
+        "pitch": 1.8
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "parcels_questing:envelope"
+    },
+    "title": {
+      "translate": "advancements.parcels_questing.level_1"
+    },
+    "description": {
+      "translate": "advancements.parcels_questing.level_1.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "parcels_questing:level_reached",
+      "conditions": {
+        "level": 1
+      }
+    }
+  },
+  "parent": "parcels_questing:root"
+}

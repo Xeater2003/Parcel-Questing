@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " M ",
+    "MUM",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:iron_ingot"
+    },
+    "U": {
+      "item": "parcels_questing:upgrade_tier_1"
+    }
+  },
+  "result": {
+    "id": "parcels_questing:upgrade_tier_2",
+    "count": 1
+  }
+}

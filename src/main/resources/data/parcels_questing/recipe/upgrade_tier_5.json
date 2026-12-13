@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " M ",
+    "MUM",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:diamond"
+    },
+    "U": {
+      "item": "parcels_questing:upgrade_tier_4"
+    }
+  },
+  "result": {
+    "id": "parcels_questing:upgrade_tier_5",
+    "count": 1
+  }
+}

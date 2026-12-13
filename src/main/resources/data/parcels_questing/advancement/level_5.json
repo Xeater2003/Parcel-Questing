@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "parcels_questing:cardboard_box_tier_2"
+    },
+    "title": {
+      "translate": "advancements.parcels_questing.level_5"
+    },
+    "description": {
+      "translate": "advancements.parcels_questing.level_5.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "parcels_questing:level_reached",
+      "conditions": {
+        "level": 5
+      }
+    }
+  },
+  "parent": "parcels_questing:level_1"
+}

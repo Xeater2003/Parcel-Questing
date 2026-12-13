@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MTM"
+  ],
+  "key": {
+    "T": {
+      "item": "parcels_questing:barrel_tier_1"
+    },
+    "M": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "parcels_questing:barrel_tier_2",
+    "count": 1
+  }
+}

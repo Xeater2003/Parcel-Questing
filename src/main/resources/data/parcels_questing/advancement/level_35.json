@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "parcels_questing:barrel_tier_6"
+    },
+    "title": {
+      "translate": "advancements.parcels_questing.level_35"
+    },
+    "description": {
+      "translate": "advancements.parcels_questing.level_35.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "parcels_questing:level_reached",
+      "conditions": {
+        "level": 35
+      }
+    }
+  },
+  "parent": "parcels_questing:level_20"
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MTM"
+  ],
+  "key": {
+    "T": {
+      "item": "parcels_questing:cardboard_box_tier_2"
+    },
+    "M": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "result": {
+    "id": "parcels_questing:cardboard_box_tier_3",
+    "count": 1
+  }
+}

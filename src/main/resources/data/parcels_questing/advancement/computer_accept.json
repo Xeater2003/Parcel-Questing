@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "parcels_questing:contract"
+    },
+    "title": {
+      "translate": "advancements.parcels_questing.computer_accept"
+    },
+    "description": {
+      "translate": "advancements.parcels_questing.computer_accept.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "parcels_questing:computer_accept",
+      "conditions": {}
+    }
+  },
+  "parent": "parcels_questing:computer_age"
+}

@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "parcels_questing:parcel"
+    },
+    "title": {
+      "translate": "advancements.parcels_questing.root"
+    },
+    "description": {
+      "translate": "advancements.parcels_questing.root.desc"
+    },
+    "frame": "task",
+    "background": "minecraft:textures/block/stripped_oak_log.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "parcels_questing:level_reached",
+      "conditions": {}
+    }
+  }
+}

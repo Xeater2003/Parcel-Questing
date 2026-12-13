@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "parcels_questing:block/packager"
+    },
+    "facing=east": {
+      "model": "parcels_questing:block/packager",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "parcels_questing:block/packager",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "parcels_questing:block/packager",
+      "y": 270
+    }
+  }
+}

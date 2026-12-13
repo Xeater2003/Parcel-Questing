@@ -1,0 +1,20 @@
+{
+  "values": [
+    "parcels_questing:mailbox",
+    "parcels_questing:mailbox_post",
+    "parcels_questing:bulletin_board",
+    "parcels_questing:computer",
+    "parcels_questing:cardboard_box_tier_1",
+    "parcels_questing:barrel_tier_1",
+    "parcels_questing:cardboard_box_tier_2",
+    "parcels_questing:barrel_tier_2",
+    "parcels_questing:cardboard_box_tier_3",
+    "parcels_questing:barrel_tier_3",
+    "parcels_questing:cardboard_box_tier_4",
+    "parcels_questing:barrel_tier_4",
+    "parcels_questing:cardboard_box_tier_5",
+    "parcels_questing:barrel_tier_5",
+    "parcels_questing:cardboard_box_tier_6",
+    "parcels_questing:barrel_tier_6"
+  ]
+}

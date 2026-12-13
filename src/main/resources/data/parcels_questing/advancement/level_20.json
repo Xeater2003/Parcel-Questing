@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "parcels_questing:drone_pad"
+    },
+    "title": {
+      "translate": "advancements.parcels_questing.level_20"
+    },
+    "description": {
+      "translate": "advancements.parcels_questing.level_20.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "parcels_questing:level_reached",
+      "conditions": {
+        "level": 20
+      }
+    }
+  },
+  "parent": "parcels_questing:computer_age"
+}
