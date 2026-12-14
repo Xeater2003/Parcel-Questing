@@ -7,6 +7,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 
 import java.util.List;
 
@@ -42,6 +43,11 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         }
     }
 
+    /** The machine's own slots come first, in the block entity's order. */
+    private Slot upgradeSlot() {
+        return menu.getSlot(kind().station() ? MachineKind.UPGRADE : 2);
+    }
+
     private void bar(GuiGraphics g, int x, int amount, int color) {
         Gui.round(g, leftPos + x, topPos + 22, 12, 60, theme().soft());
         int height = (int) (58L * amount / MachineBlockEntity.CAPACITY);
@@ -53,6 +59,10 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         super.render(g, mouseX, mouseY, partial);
         renderTooltip(g, mouseX, mouseY);
         if (kind() == null) return;
+        Slot upgrade = upgradeSlot();
+        if (!upgrade.hasItem() && menu.getCarried().isEmpty() && isHovering(upgrade.x, upgrade.y, 16, 16, mouseX, mouseY)) {
+            g.renderTooltip(font, Component.literal("Upgrade slot"), mouseX, mouseY);
+        }
         if (isHovering(8, 22, 12, 60, mouseX, mouseY)) {
             g.renderTooltip(font, Component.literal(menu.data.get(0) + " / " + MachineBlockEntity.CAPACITY + " FE"), mouseX, mouseY);
         }
@@ -69,6 +79,17 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         if (kind() == null) return;
         bar(g, 8, menu.data.get(0), 0xFFE5484D);
         if (!kind().station()) bar(g, 24, menu.data.get(1), 0xFFF2C230);
+        Slot upgrade = upgradeSlot();
+        if (!upgrade.hasItem()) {
+            // Two chevrons pointing up mark where an upgrade goes.
+            int x = leftPos + upgrade.x + 8, y = topPos + upgrade.y;
+            for (int i = 0; i < 4; i++) {
+                for (int row : new int[]{4, 9}) {
+                    g.fill(x - 1 - i, y + row + i, x - i, y + row + i + 2, Gui.MUTED);
+                    g.fill(x + i, y + row + i, x + i + 1, y + row + i + 2, Gui.MUTED);
+                }
+            }
+        }
     }
 
     private void label(GuiGraphics g, String text, int center, int y) {
@@ -78,7 +99,6 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         if (kind() == null) return;
-        label(g, "Upgrade", 152, kind() == MachineKind.LAUNCH_PAD ? 49 : 73);
         switch (kind()) {
             case PACKAGER -> {
                 label(g, "Items", 52, 48);
@@ -95,12 +115,12 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                 label(g, "Returned", 112, 48);
             }
             case VAN_GARAGE -> {
-                label(g, "Send", 61, 64);
-                label(g, "Returned", 115, 64);
+                label(g, "Send", 58, 64);
+                label(g, "Returned", 114, 64);
             }
             case LAUNCH_PAD -> {
-                label(g, "Send", 50, 78);
-                label(g, "Returned", 108, 78);
+                label(g, "Send", 55, 78);
+                label(g, "Returned", 116, 78);
             }
         }
     }

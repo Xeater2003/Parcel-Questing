@@ -1,14 +1,13 @@
 # Developing and testing Parcels Questing
 
-Team contracts for the Parcels & Co. modpack (Minecraft 1.21.1, NeoForge). The design is in [docs/PLAN.md](PLAN.md). Phases 1 (core), 2 (mail loop), 3 (computer), 4 (boxes, machines, drone), 5 (voice lines), 6 (integrations) and 7 (art) of 8 are built.
+Team contracts for the Parcels & Co. modpack (Minecraft 1.21.1, NeoForge).
 
 ## Build and run
 
 Needs Java 21 (set `JAVA_HOME` to it). On Windows use `gradlew.bat`.
 
 - `./gradlew build` makes `build/libs/parcels_questing-<version>.jar`
-- `python3 tools/convert_tasks.py` converts the pack's old quests into `run/config/parcels_questing`
-  (it looks for `../Delivery-Reincorporated`; use `--in <folder>` otherwise)
+- The dev game and the tests read quests from `run/config/parcels_questing`: copy the pack's `config/parcels_questing` there
 - `./gradlew runClient` starts the game
 - `./gradlew runGameTestServer` runs the tests: a fake player creates a party and plays through the features
 
@@ -65,8 +64,7 @@ Testing: `/parcels charge` (the machine you look at), `drone finish`, `box fill 
 Record mono `.ogg` files (lower case names) and put them in `config/parcels_questing/voices/`, for example
 `voices/gug/dirt_snack.ogg` (in the dev game: `run/config/...`). No rebuild is needed; press F3+T if the game is running.
 
-Then pick them in the quest editor (the **Voice** section of a quest), which saves to `voices/voice.json`, and run
-`python3 tools/convert_tasks.py` to merge that into the mod's quest files. `/parcels voice play <quest or trader id>` tests a line.
+Then pick them in the quest editor (the **Voice** section of a quest). `/parcels voice play <quest or trader id>` tests a line.
 
 Contracts with a voice show a Play button. Auto-play and volume are in `parcels_questing-client.toml`.
 
@@ -94,8 +92,7 @@ Barrel textures and models for tiers 2-6 are drawn by `python3 tools/make_block_
 | `src/main/java` | the mod |
 | `src/main/resources` | models, textures, recipes, advancements, translations |
 | `src/gametest` | in-game tests, not part of the jar |
-| `tools` | quest conversion and the scripts that draw our art |
-| `docs/PLAN.md` | the design |
+| `tools` | the scripts that draw our art |
 
 ## License
 

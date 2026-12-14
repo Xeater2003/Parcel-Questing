@@ -52,11 +52,11 @@ public class MachineMenu extends BaseMenu {
             }
         } else {
             int[][] at = switch (MachineKind.values()[kind]) {
-                case PACKAGER -> new int[][]{{44, 28}, {98, 28}, {152, 54}};
-                case LIQUIFIER -> new int[][]{{44, 28}, {116, 28}, {152, 54}};
-                case DRONE_PAD -> new int[][]{{62, 28}, {152, 54}, {104, 28}};
-                case VAN_GARAGE -> stationSlots(MachineKind.VAN_GARAGE, 2, 44, 98);
-                case LAUNCH_PAD -> stationSlots(MachineKind.LAUNCH_PAD, 3, 24, 82);
+                case PACKAGER -> new int[][]{{44, 28}, {98, 28}, {150, 54}};
+                case LIQUIFIER -> new int[][]{{44, 28}, {116, 28}, {150, 54}};
+                case DRONE_PAD -> new int[][]{{62, 28}, {150, 54}, {104, 28}};
+                case VAN_GARAGE -> stationSlots(MachineKind.VAN_GARAGE, 2, 40, 96);
+                case LAUNCH_PAD -> stationSlots(MachineKind.LAUNCH_PAD, 3, 28, 89);
             };
             for (int i = 0; i < size; i++) addSlot(new SlotItemHandler(items, i, at[i][0], at[i][1]));
         }
@@ -67,8 +67,8 @@ public class MachineMenu extends BaseMenu {
     /** A grid to send and a grid for what comes back, in the block entity's slot order. */
     private static int[][] stationSlots(MachineKind kind, int columns, int sendX, int returnX) {
         int[][] at = new int[kind.slots][];
-        // Higher up beside the 3 x 3 grids, clear of their labels.
-        at[MachineKind.UPGRADE] = new int[]{152, columns > 2 ? 30 : 54};
+        // Level with the middle of the grids, in the space to their right.
+        at[MachineKind.UPGRADE] = new int[]{150, columns > 2 ? 40 : 31};
         int sent = 0, returned = 0;
         for (int slot = 0; slot < kind.slots; slot++) {
             if (slot == MachineKind.UPGRADE) continue;

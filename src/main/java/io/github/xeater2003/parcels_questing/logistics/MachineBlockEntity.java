@@ -282,6 +282,13 @@ public class MachineBlockEntity extends TeamBlockEntity {
         };
     }
 
+    public boolean isEmpty() {
+        for (int slot = 0; slot < items.getSlots(); slot++) {
+            if (!items.getStackInSlot(slot).isEmpty()) return false;
+        }
+        return true;
+    }
+
     /** What the screen should warn about, or null. */
     public String problem() {
         if (kind == MachineKind.VAN_GARAGE) {

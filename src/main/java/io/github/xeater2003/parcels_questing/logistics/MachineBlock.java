@@ -101,7 +101,11 @@ public class MachineBlock extends TeamBlock {
                 Contracts team = machine.use(serverPlayer);
                 if (team == null) return InteractionResult.CONSUME;
                 String problem = machine.problem();
-                if (problem != null) player.sendSystemMessage(Component.literal(problem));
+                if (problem != null) {
+                    player.sendSystemMessage(Component.literal(problem));
+                    // A garage without a road stays shut, unless something is inside to take back out.
+                    if (kind == MachineKind.VAN_GARAGE && machine.isEmpty()) return InteractionResult.CONSUME;
+                }
             }
             MachineMenu.open(serverPlayer, machine);
         }

@@ -67,7 +67,7 @@ import java.util.UUID;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
-/** /parcels (alias /pq). Player commands, admin commands and the testing commands from plan section 7. */
+/** /parcels (alias /pq). Player commands, admin commands and testing commands. */
 public final class ParcelsCommands {
     private static final SimpleCommandExceptionType NO_PARTY = error(
             "Not in a team, create or join one with /ftbteams party");

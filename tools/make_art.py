@@ -422,6 +422,10 @@ def cube(start, end, texture, **faces):
 def model(name, textures, elements, folder="block"):
     path = ASSETS / "models" / folder / f"{name}.json"
     path.parent.mkdir(exist_ok=True)
+    for element in elements:
+        if min(element["from"]) < 0 or max(element["to"]) > 16:
+            for face in element["faces"].values():
+                face.setdefault("uv", [0, 0, 16, 16])
     data = {"parent": "minecraft:block/block", "textures": {k: tex(v) for k, v in textures.items()}, "elements": elements}
     if name.startswith("bulletin_board"):
         data["display"] = {"gui": {"rotation": [0, 180, 0], "scale": [0.9, 0.9, 0.9]}}
@@ -630,33 +634,36 @@ def station_models():
 
     def garage_part(side, depth, height):
         # Seen from the front, side 0 is on the east edge and side 2 on the west.
+        # No two faces may share a plane, or they flicker: everything else stops where a side wall starts.
         outer = (13, 16) if side == 0 else (0, 3)
+        left, right = 3 if side == 2 else 0, 13 if side == 0 else 16
         parts = []
         if height == 0:
-            parts.append(cube([0, 0, 0], [16, 2, 16], "#floor"))
+            parts.append(cube([left, 0, 0], [right, 2, 13 if depth == 2 else 16], "#floor"))
             if depth == 0:
-                parts.append(cube([0, 2, 0.5], [16, 2.1, 2.5], "#line"))
+                parts.append(cube([left, 2, 0.5], [right, 2.1, 2.5], "#line"))
         if height < 2:
             if depth == 2:
-                parts += wall(0, 13, 16, 16, height)
+                parts += wall(left, 13, right, 16, height)
             if side != 1:
                 window = "#window" if depth == 1 and height == 1 else "#wall"
                 parts += wall(outer[0], 0, outer[1], 16, height, window)
                 if depth == 0:
-                    parts.append(cube([12 if side == 0 else 0, 0, -0.5], [16 if side == 0 else 4, 16, 3.5], "#pillar"))
+                    parts.append(cube([12 if side == 0 else -0.2, 0, -0.5], [16.2 if side == 0 else 4, 16, 3.5], "#pillar"))
             return parts
         parts.append(cube([0, 8, 0], [16, 11, 16], "#roof"))
         # Walls up to the roof, and a low rim around the top of it.
         if depth == 2:
-            parts += [cube([0, 0, 13], [16, 8, 16], "#wall"), cube([0, 11, 14], [16, 13, 16], "#pillar")]
+            parts += [cube([left, 0, 13], [right, 8, 16], "#wall"),
+                      cube([2 if side == 2 else 0, 11, 14], [14 if side == 0 else 16, 13, 16], "#pillar")]
         if side != 1:
             parts += [cube([outer[0], 0, 0], [outer[1], 8, 16], "#wall"),
                       cube([14 if side == 0 else 0, 11, 0], [16 if side == 0 else 2, 13, 16], "#pillar")]
         if depth == 0:
             # The sign board over the door, with the shutter rolled up behind it.
             front = "#sign" if side == 1 else "#fascia"
-            parts += [cube([0, 3, -0.6], [16, 15, 1.4], "#fascia", north=front),
-                      cube([0, 1, 1.4], [16, 4, 4], "#shutter")]
+            parts += [cube([-0.2 if side == 2 else 0, 3, -0.6], [16.2 if side == 0 else 16, 15, 1.4], "#fascia", north=front),
+                      cube([left, 1, 1.4], [right, 4, 4], "#shutter")]
         return parts
 
     garage_parts, pad_parts = {}, {}
@@ -687,7 +694,7 @@ def station_models():
         cube([0, 0, 0], [16, 1, 16], "#floor"), *[cube(a, b, "#brick") for a, b in (
             ([0, 1, 13], [16, 4, 16]), ([0, 1, 0], [2, 4, 13]), ([14, 1, 0], [16, 4, 13]))],
         *[cube(a, b, "#wall") for a, b in (([0, 4, 13], [16, 10, 16]), ([0, 4, 0], [2, 10, 13]), ([14, 4, 0], [16, 10, 13]))],
-        cube([0, 10, 0], [16, 12, 16], "#roof"), cube([0, 9, -0.2], [16, 13, 1], "#fascia"),
+        cube([0, 10, 0], [16, 12, 16], "#roof"), cube([-0.1, 9, -0.2], [16.1, 13, 1], "#fascia"),
         cube([5, 8, -0.4], [11, 14, 1], "#fascia", north="#sign")], folder="item")
     model("launch_pad", pad, [cube([0, 0, 0], [16, 2, 16], "#side", up="#full"),
                               cube([5, 2, 1], [11, 7, 4], "#side", north="#console")], folder="item")
