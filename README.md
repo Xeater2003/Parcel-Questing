@@ -26,7 +26,7 @@ Every contract comes from a trader with a name, a job, a skin and a letter. They
 Contracts arrive in the mailbox, are accepted at the bulletin board, and are shipped from the outbox, which is emptied every morning. Rewards come back the same way.
 
 ### The computer
-Later in the game the business goes online: contract e-mails, a shop with next-morning delivery, notes on active contracts and a log of everything the team has delivered.
+Later in the game the business goes online: contract e-mails, a shop with next-morning delivery, notes on active contracts and a log of everything the team has delivered. For the quiet moments there are games too: Minesweeper in three difficulties, Pong and Snake.
 
 ![The computer](images/computer.jpg)
 

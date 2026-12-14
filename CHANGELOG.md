@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Games on the computer:** Minesweeper (Easy, Medium and Hard), Pong against the computer, and Snake.
+
 ## 0.2.0
 
 ### Bigger deliveries

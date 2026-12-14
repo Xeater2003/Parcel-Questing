@@ -170,6 +170,14 @@ def icons():
     img.rect(30, 29, 13, 4, ink)
     img.save("icon_log.png")
 
+    img = tile(0x4fd39a, 0x1f9a6a)  # games: a controller
+    img.round(9, 22, 46, 24, 11, white)
+    img.rect(17, 31, 13, 4, ink)
+    img.rect(21, 27, 4, 12, ink)
+    img.circle(42, 37, 3, rgb(0x2f6bd8))
+    img.circle(47, 30, 3, rgb(0xd9534f))
+    img.save("icon_games.png")
+
     img = Image(32, 32)  # start button: a parcel
     img.round(3, 7, 26, 22, 3, rgb(0xc9925a))
     img.rect(3, 7, 26, 7, rgb(0xe0ad72))

@@ -16,8 +16,9 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.function.Supplier;
 
-/** A small desktop: Mail, Shop, Notes and the contract Log. */
+/** A small desktop: Mail, Shop, Notes, the contract Log and a few games. */
 public class ComputerScreen extends Screen {
     private static final int WIDTH = 320;
     private static final int HEIGHT = 236;
@@ -35,7 +36,7 @@ public class ComputerScreen extends Screen {
     private static final ResourceLocation START = texture("start");
     private static final UUID NONE = new UUID(0, 0);
 
-    private enum App { DESKTOP, MAIL, SHOP, NOTES, LOG }
+    private enum App { DESKTOP, MAIL, SHOP, NOTES, LOG, GAMES }
 
     private ComputerState state;
     private App app = App.DESKTOP;
@@ -46,6 +47,13 @@ public class ComputerScreen extends Screen {
     private int scroll;
     private UUID confirming;
     private String search = "";
+    /** The game being played, or null for the list of games. Kept here so that new mail doesn't restart it. */
+    private MiniGame game;
+    private Supplier<MiniGame> newGame;
+    private String gameName;
+    /** Where the play area starts. */
+    private static final int GAME_X = WINDOW_X + (WINDOW_W - MiniGame.WIDTH) / 2;
+    private static final int GAME_Y = CONTENT_Y + 20;
 
     public ComputerScreen(ComputerState state) {
         super(Component.literal("Computer"));
@@ -81,6 +89,7 @@ public class ComputerScreen extends Screen {
         app = next;
         openMail = null;
         openLog = -1;
+        game = null;
         confirming = null;
         scroll = 0;
         note = 0;
@@ -106,12 +115,16 @@ public class ComputerScreen extends Screen {
     }
 
     private void icon(int index, String name, long badge, App target) {
-        addRenderableWidget(new DesktopIcon(left() + 10, top() + 8 + index * (DesktopIcon.HEIGHT + 4), name, badge,
+        addRenderableWidget(new DesktopIcon(left() + 10 + index / 4 * (DesktopIcon.WIDTH + 4),
+                top() + 8 + index % 4 * (DesktopIcon.HEIGHT + 4), name, badge,
                 () -> open(target)));
     }
 
     private void back() {
-        if (openMail != null || openLog >= 0) {
+        if (game != null) {
+            game = null;
+            redraw();
+        } else if (openMail != null || openLog >= 0) {
             openMail = null;
             openLog = -1;
             scroll = 0;
@@ -132,10 +145,15 @@ public class ComputerScreen extends Screen {
             icon(1, "Shop", 0, App.SHOP);
             icon(2, "Notes", 0, App.NOTES);
             icon(3, "Log", 0, App.LOG);
+            icon(4, "Games", 0, App.GAMES);
             return;
         }
         addRenderableWidget(new FlatButton(left() + WINDOW_X + WINDOW_W - 17, top() + WINDOW_Y + 2, 14, 12, "x",
                 FlatButton.Style.PLAIN, () -> open(App.DESKTOP)));
+        if (app == App.GAMES) {
+            initGames();
+            return;
+        }
         addRenderableWidget(new VoiceButton(left() + PANEL_X + 14, top() + CONTENT_Y - 2 + 151, this::voice));
         if (openMail != null || openLog >= 0) {
             button("Back", WINDOW_X + 6, CONTENT_Y + 166, 44, FlatButton.Style.PLAIN, this::back);
@@ -258,6 +276,55 @@ public class ComputerScreen extends Screen {
         }
     }
 
+    private void initGames() {
+        if (game != null) {
+            button("Back", GAME_X, CONTENT_Y, 44, FlatButton.Style.PLAIN, this::back);
+            button("New game", GAME_X + MiniGame.WIDTH - 62, CONTENT_Y, 62, FlatButton.Style.PRIMARY,
+                    () -> game = newGame.get());
+            return;
+        }
+        int column = 0;
+        for (Minesweeper.Level level : Minesweeper.Level.values()) {
+            button(level.label, WINDOW_X + 12 + column++ * 96, CONTENT_Y + 30, 88, FlatButton.Style.PRIMARY,
+                    () -> play("Minesweeper: " + level.label, () -> new Minesweeper(level)));
+        }
+        button("Play Pong", WINDOW_X + 12, CONTENT_Y + 82, 88, FlatButton.Style.PRIMARY, () -> play("Pong", Pong::new));
+        button("Play Snake", WINDOW_X + 12, CONTENT_Y + 134, 88, FlatButton.Style.PRIMARY, () -> play("Snake", Snake::new));
+    }
+
+    private void play(String name, Supplier<MiniGame> factory) {
+        gameName = name;
+        newGame = factory;
+        game = factory.get();
+        redraw();
+    }
+
+    private void renderGames(GuiGraphics g, int mouseX, int mouseY) {
+        if (game == null) {
+            text(g, "Minesweeper", WINDOW_X + 12, CONTENT_Y + 10, Gui.TEXT);
+            text(g, "Left click opens, right click flags", WINDOW_X + 12, CONTENT_Y + 52, Gui.MUTED);
+            text(g, "Pong", WINDOW_X + 12, CONTENT_Y + 70, Gui.TEXT);
+            text(g, "W/S, arrows or mouse", WINDOW_X + 108, CONTENT_Y + 87, Gui.MUTED);
+            text(g, "Snake", WINDOW_X + 12, CONTENT_Y + 122, Gui.TEXT);
+            text(g, "Arrows or WASD", WINDOW_X + 108, CONTENT_Y + 139, Gui.MUTED);
+            return;
+        }
+        String status = game.status();
+        text(g, status, GAME_X + (MiniGame.WIDTH - font.width(status)) / 2, CONTENT_Y + 5, Gui.TEXT);
+        g.pose().pushPose();
+        g.pose().translate(left() + GAME_X, top() + GAME_Y, 0);
+        game.draw(g, font, mouseX - left() - GAME_X, mouseY - top() - GAME_Y);
+        g.pose().popPose();
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (super.mouseClicked(mouseX, mouseY, button)) return true;
+        if (game == null) return false;
+        game.click(mouseX - left() - GAME_X, mouseY - top() - GAME_Y, button);
+        return true;
+    }
+
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
         super.renderBackground(g, mouseX, mouseY, partial);
@@ -268,7 +335,7 @@ public class ComputerScreen extends Screen {
         g.blit(WALLPAPER, x, y, WIDTH, HEIGHT, 0, 0, 640, 472, 640, 472);
         g.fill(x, y + HEIGHT - TASKBAR, x + WIDTH, y + HEIGHT, 0xE0202736);
         if (app != App.DESKTOP) {
-            Gui.window(g, font, x + WINDOW_X, y + WINDOW_Y, WINDOW_W, WINDOW_H, name(app));
+            Gui.window(g, font, x + WINDOW_X, y + WINDOW_Y, WINDOW_W, WINDOW_H, game != null ? gameName : name(app));
         }
     }
 
@@ -278,6 +345,7 @@ public class ComputerScreen extends Screen {
             case SHOP -> "Shop";
             case NOTES -> "Notes";
             case LOG -> "Contract log";
+            case GAMES -> "Games";
             default -> "";
         };
     }
@@ -322,6 +390,7 @@ public class ComputerScreen extends Screen {
                 }
             }
             case SHOP -> renderShop(g, mouseX, mouseY);
+            case GAMES -> renderGames(g, mouseX, mouseY);
             case NOTES -> {
                 if (state.notes().isEmpty()) {
                     text(g, "No active tasks", WINDOW_X + 8, CONTENT_Y + 6, Gui.MUTED);
@@ -405,6 +474,11 @@ public class ComputerScreen extends Screen {
     @Override
     public boolean keyPressed(int key, int scanCode, int modifiers) {
         if (!(getFocused() instanceof net.minecraft.client.gui.components.EditBox) && ContractPanel.lookup(key)) return true;
+        if (game != null && game.key(key)) {
+            // Or a focused button would answer the arrows and space.
+            setFocused(null);
+            return true;
+        }
         if (Gui.closes(this, key, scanCode)) {
             onClose();
             return true;
