@@ -38,5 +38,25 @@
         "pitch": 1.8
       }
     ]
+  },
+  "van_drive": {
+    "subtitle": "subtitles.parcels_questing.van_drive",
+    "sounds": [
+      {
+        "name": "minecraft:entity.minecart.riding",
+        "type": "event",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "rocket_fly": {
+    "subtitle": "subtitles.parcels_questing.rocket_fly",
+    "sounds": [
+      {
+        "name": "minecraft:item.elytra.flying",
+        "type": "event",
+        "pitch": 0.6
+      }
+    ]
   }
 }

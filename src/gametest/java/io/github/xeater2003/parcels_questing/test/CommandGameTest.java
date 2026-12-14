@@ -31,7 +31,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class CommandGameTest {
     private static final String TARGET = "A Picture of the Cube";
 
-    @GameTest(template = "empty", timeoutTicks = 1200)
+    @GameTest(template = "empty", timeoutTicks = 2400)
     public static void commands(GameTestHelper helper) {
         @SuppressWarnings("removal")
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
@@ -39,7 +39,10 @@ public class CommandGameTest {
         helper.runAfterDelay(5, () -> {
             MailLoop.run(helper, player, () -> ComputerTest.run(helper, player, () -> LogisticsTest.run(helper, player, () -> {
                 drive(helper, player);
-                helper.succeed();
+                TimedTest.run(helper, player);
+                FriendTest.run(helper, player);
+                ChoiceTest.run(helper, player);
+                VehicleTest.run(helper, player, helper::succeed);
             })));
         });
     }
@@ -105,8 +108,8 @@ public class CommandGameTest {
         var trader = new Trader("bob", "Bob", "", "", false, greeting);
         var own = new Voice(JsonParser.parseString("{\"line\":\"bob/quest\",\"completeLine\":\"bob/done\",\"volume\":1,"
                 + "\"subtitles\":[{\"at\":2,\"text\":\"second\"},{\"at\":0,\"text\":\"first\"}]}").getAsJsonObject());
-        var spoken = new Contract(UUID.randomUUID(), "A", "", trader, 0, List.of(), false, 0, 0, List.of(), List.of(), null, own);
-        var silent = new Contract(UUID.randomUUID(), "B", "", trader, 0, List.of(), false, 0, 0, List.of(), List.of(), null, null);
+        var spoken = new Contract(UUID.randomUUID(), "A", "", trader, 0, List.of(), false, 0, 0, List.of(), List.of(), null, own, null);
+        var silent = new Contract(UUID.randomUUID(), "B", "", trader, 0, List.of(), false, 0, 0, List.of(), List.of(), null, null, null);
         VoiceInfo line = VoiceInfo.of(spoken);
         helper.assertTrue(line.line().equals("bob/quest") && line.volume() == 1 && line.pitch() == 1.2f, "own line");
         helper.assertTrue(line.cueAt(1).equals("first") && line.cueAt(2.5f).equals("second"), "subtitles by time");

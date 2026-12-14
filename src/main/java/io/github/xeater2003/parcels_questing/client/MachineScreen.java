@@ -28,6 +28,8 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             case PACKAGER -> Gui.Theme.PACKAGER;
             case LIQUIFIER -> Gui.Theme.LIQUIFIER;
             case DRONE_PAD -> Gui.Theme.DRONE;
+            case VAN_GARAGE -> Gui.Theme.GARAGE;
+            case LAUNCH_PAD -> Gui.Theme.ROCKET;
         };
     }
 
@@ -54,7 +56,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         if (isHovering(8, 22, 12, 60, mouseX, mouseY)) {
             g.renderTooltip(font, Component.literal(menu.data.get(0) + " / " + MachineBlockEntity.CAPACITY + " FE"), mouseX, mouseY);
         }
-        if (kind() != MachineKind.DRONE_PAD && isHovering(24, 22, 12, 60, mouseX, mouseY)) {
+        if (!kind().station() && isHovering(24, 22, 12, 60, mouseX, mouseY)) {
             g.renderComponentTooltip(font, List.of(Component.literal(menu.data.get(1) + " / " + MachineBlockEntity.CAPACITY + " mB")),
                     mouseX, mouseY);
         }
@@ -66,7 +68,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         Gui.slots(g, theme(), leftPos, topPos, menu.slots);
         if (kind() == null) return;
         bar(g, 8, menu.data.get(0), 0xFFE5484D);
-        if (kind() != MachineKind.DRONE_PAD) bar(g, 24, menu.data.get(1), 0xFFF2C230);
+        if (!kind().station()) bar(g, 24, menu.data.get(1), 0xFFF2C230);
     }
 
     private void label(GuiGraphics g, String text, int center, int y) {
@@ -76,7 +78,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         if (kind() == null) return;
-        label(g, "Upgrade", 152, 73);
+        label(g, "Upgrade", 152, kind() == MachineKind.LAUNCH_PAD ? 49 : 73);
         switch (kind()) {
             case PACKAGER -> {
                 label(g, "Items", 52, 48);
@@ -91,6 +93,14 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             case DRONE_PAD -> {
                 label(g, "Send", 70, 48);
                 label(g, "Returned", 112, 48);
+            }
+            case VAN_GARAGE -> {
+                label(g, "Send", 61, 64);
+                label(g, "Returned", 115, 64);
+            }
+            case LAUNCH_PAD -> {
+                label(g, "Send", 50, 78);
+                label(g, "Returned", 108, 78);
             }
         }
     }

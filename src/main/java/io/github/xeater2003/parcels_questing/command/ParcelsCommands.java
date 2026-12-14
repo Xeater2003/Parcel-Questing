@@ -21,6 +21,7 @@ import io.github.xeater2003.parcels_questing.logistics.Drone;
 import io.github.xeater2003.parcels_questing.logistics.Logistics;
 import io.github.xeater2003.parcels_questing.logistics.MachineBlockEntity;
 import io.github.xeater2003.parcels_questing.logistics.StorageItem;
+import io.github.xeater2003.parcels_questing.logistics.StationPart;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
@@ -34,7 +35,9 @@ import io.github.xeater2003.parcels_questing.data.QuestData;
 import io.github.xeater2003.parcels_questing.data.Requirement;
 import io.github.xeater2003.parcels_questing.mail.Mail;
 import io.github.xeater2003.parcels_questing.net.Network;
+import io.github.xeater2003.parcels_questing.progress.Choices;
 import io.github.xeater2003.parcels_questing.progress.Contracts;
+import io.github.xeater2003.parcels_questing.progress.Friendship;
 import io.github.xeater2003.parcels_questing.progress.Levels;
 import io.github.xeater2003.parcels_questing.progress.ProgressData;
 import io.github.xeater2003.parcels_questing.progress.TeamProgress;
@@ -83,6 +86,16 @@ public final class ParcelsCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralCommandNode<CommandSourceStack> root = dispatcher.register(literal("parcels")
                 .then(literal("active").executes(c -> active(c, own(c.getSource()))))
+                .then(literal("reply").then(quest()
+                        .executes(c -> askReply(c))
+                        .then(argument("choice", IntegerArgumentType.integer(1, 3)).executes(c -> {
+                            Contracts t = own(c.getSource());
+                            if (!(job(c) instanceof Contract contract)
+                                    || !t.reply(contract, IntegerArgumentType.getInteger(c, "choice") - 1)) {
+                                throw error("No answer is wanted for that").create();
+                            }
+                            return 1;
+                        }))))
                 .then(literal("show").then(quest().executes(c -> {
                     var player = c.getSource().getPlayer();
                     // A player with the mod gets the contract screen; anyone else gets text.
@@ -101,8 +114,46 @@ public final class ParcelsCommands {
                             }
                             return ok(c, "Sent " + t.progress.teamName + " a contract " + (email ? "e-mail" : "envelope"));
                         }))
+                        .then(withTeam(literal("daily"), (c, t, f) -> {
+                            t.progress.dailyDay = Long.MIN_VALUE;
+                            t.daily(Mail.day(c.getSource().getServer()));
+                            if (t.progress.dailyDay == Long.MIN_VALUE) {
+                                throw error("No daily contract: it is off, or the pool has none for this level").create();
+                            }
+                            return ok(c, "Gave " + t.progress.teamName + " a new daily contract");
+                        }))
                         .then(withTeam(literal("shop"), (c, t, f) -> ok(c,
                                 "Delivered " + Shop.deliver(t.progress) + " shop parcels to " + t.progress.teamName))))
+                .then(admin("friendship")
+                        .then(withTeam(literal("list"), (c, t, f) -> {
+                            for (var trader : QuestData.get().traders().values()) {
+                                if (trader.friendship().isEmpty()) continue;
+                                line(c, trader.name() + " (" + trader.id() + "): " + Friendship.line(t.progress, trader)
+                                        + ", " + Friendship.count(t.progress, trader.id()) + " done");
+                            }
+                            line(c, "Shop discount: " + Friendship.discount(t.progress) + "%");
+                            return 1;
+                        }))
+                        .then(literal("add").then(argument("trader", StringArgumentType.word())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(QuestData.get().traders().keySet(), b))
+                                .then(withTeam(argument("amount", IntegerArgumentType.integer()), (c, t, f) -> {
+                                    String id = StringArgumentType.getString(c, "trader");
+                                    if (!QuestData.get().traders().containsKey(id)) throw error("No trader " + id).create();
+                                    t.progress.friendBonus.merge(id, IntegerArgumentType.getInteger(c, "amount"), Integer::sum);
+                                    t.befriend(id, true);
+                                    t.activateChallenges();
+                                    t.progress.changed();
+                                    return ok(c, "Friendship with " + id + ": " + Friendship.count(t.progress, id));
+                                })))))
+                .then(admin("rush").then(literal("expire").then(withQuest((c, t, job, f) -> {
+                    var rush = Contracts.rushOf(job);
+                    var active = t.progress.active.get(job.id());
+                    if (rush == null || active == null) throw error("Not an active rush contract").create();
+                    active.started = c.getSource().getServer().overworld().getGameTime() - rush.minutes() * 1200L - 1;
+                    t.progress.changed();
+                    t.expireLate();
+                    return ok(c, "The deadline of '" + job.title() + "' has passed");
+                }))))
                 .then(admin("shop").then(withTeam(literal("unlock-all"), (c, t, f) -> {
                     t.progress.unlockAll = true;
                     t.progress.changed();
@@ -134,7 +185,7 @@ public final class ParcelsCommands {
                         })))
                 .then(admin("charge").executes(ParcelsCommands::charge))
                 .then(admin("drone").then(withTeam(literal("finish"), (c, t, f) -> ok(c,
-                        "Delivered " + finishDrones(c.getSource().getServer(), t.teamId) + " flying drones"))))
+                        "Delivered " + finishDrones(c.getSource().getServer(), t.teamId) + " drones, vans and rockets"))))
                 .then(admin("box").then(literal("fill").then(argument("item", ResourceLocationArgument.id())
                         .suggests((c, b) -> SharedSuggestionProvider.suggestResource(BuiltInRegistries.ITEM.keySet(), b))
                         .then(argument("count", IntegerArgumentType.integer(1)).executes(ParcelsCommands::fillBox)))))
@@ -305,9 +356,12 @@ public final class ParcelsCommands {
     private static int charge(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         var player = c.getSource().getPlayerOrException();
         var block = (BlockHitResult) player.pick(8, 0, false);
-        if (player.level().getBlockEntity(block.getBlockPos()) instanceof ComputerBlockEntity computer) {
+        var state = player.level().getBlockState(block.getBlockPos());
+        var target = state.getBlock() instanceof StationPart
+                ? StationPart.station(block.getBlockPos(), state) : block.getBlockPos();
+        if (player.level().getBlockEntity(target) instanceof ComputerBlockEntity computer) {
             computer.fill();
-        } else if (player.level().getBlockEntity(block.getBlockPos()) instanceof MachineBlockEntity machine) {
+        } else if (player.level().getBlockEntity(target) instanceof MachineBlockEntity machine) {
             machine.energy.receiveEnergy(MachineBlockEntity.CAPACITY, false);
         } else {
             throw error("Look at a computer or machine").create();
@@ -318,11 +372,15 @@ public final class ParcelsCommands {
     public static int finishDrones(MinecraftServer server, UUID team) {
         int finished = 0;
         for (var level : server.getAllLevels()) {
-            for (var drone : level.getEntities(Logistics.DRONE.get(), d -> d.state() == Drone.State.UP)) {
+            List<Drone> vehicles = new ArrayList<>();
+            vehicles.addAll(level.getEntities(Logistics.DRONE.get(), d -> d.state() == Drone.State.UP));
+            vehicles.addAll(level.getEntities(Logistics.VAN.get(), d -> d.state() == Drone.State.UP));
+            vehicles.addAll(level.getEntities(Logistics.ROCKET.get(), d -> d.state() == Drone.State.UP));
+            for (Drone drone : vehicles) {
                 if (level.getBlockEntity(drone.pad()) instanceof MachineBlockEntity pad && team.equals(pad.team())) {
                     drone.deliver(pad);
-                    // Skip most of the way down too.
-                    drone.setPos(drone.getX(), Math.min(drone.getY(), drone.pad().getY() + 12), drone.getZ());
+                    // Skip most of the way home too.
+                    drone.hurryHome();
                     finished++;
                 }
             }
@@ -521,6 +579,23 @@ public final class ParcelsCommands {
         return ok(c, "Completed " + open.size() + " contracts (no parcels) for " + t.progress.teamName + summary(t));
     }
 
+    /** The reply screen, or the choices as clickable text. */
+    private static int askReply(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        Contracts t = own(c.getSource());
+        if (!(job(c) instanceof Contract contract) || !Choices.waiting(t.progress, contract)) {
+            throw error("No answer is wanted for that").create();
+        }
+        var player = c.getSource().getPlayer();
+        if (player != null && Network.openReply(player, contract)) return 1;
+        if (!contract.question().isBlank()) line(c, contract.question());
+        for (int i = 0; i < contract.choices().size(); i++) {
+            String command = "/parcels reply " + contract.id() + " " + (i + 1);
+            line(c, Component.literal("[" + contract.choices().get(i).text() + "]").withStyle(s -> s
+                    .withColor(ChatFormatting.AQUA).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))));
+        }
+        return 1;
+    }
+
     private static int active(CommandContext<CommandSourceStack> c, Contracts t) {
         if (t.progress.active.isEmpty()) {
             line(c, "No active contracts");
@@ -551,7 +626,12 @@ public final class ParcelsCommands {
         line(c, Component.literal(job.title()).withStyle(ChatFormatting.GOLD));
         var trader = job.trader();
         line(c, "From " + trader.name() + (trader.profession().isBlank() ? "" : ", " + trader.profession()));
-        if (job instanceof Contract contract) line(c, contract.description());
+        if (!job.description().isEmpty()) line(c, job.description());
+        var rush = Contracts.rushOf(job);
+        if (rush != null) {
+            line(c, "Rush: " + rush.minutes() + " min, bonus " + rush.bonusXp() + " XP and $" + rush.bonusMoney()
+                    + (rush.cancel() ? ", cancelled when late" : ""));
+        }
         for (int i = 0; i < job.wants().size(); i++) {
             Requirement req = job.wants().get(i);
             line(c, "- " + (active == null

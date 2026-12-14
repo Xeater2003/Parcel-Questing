@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 /** Anything a team can have active: a normal contract or an endgame one. */
-public sealed interface Job permits Contract, EndgameContract {
+public sealed interface Job permits Contract, EndgameContract, DailyContract {
     UUID id();
 
     /** Title shown to players. */
@@ -14,6 +14,16 @@ public sealed interface Job permits Contract, EndgameContract {
 
     /** The contract's own voice settings, or null. */
     default Voice voice() {
+        return null;
+    }
+
+    /** The letter's text; endgame contracts have none. */
+    default String description() {
+        return "";
+    }
+
+    /** The deadline, or null. */
+    default Rush rush() {
         return null;
     }
 

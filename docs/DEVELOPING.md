@@ -32,6 +32,9 @@ Testing commands (`[team]` is optional; `/pq` works too):
 | `/parcels quest complete-until <quest>`, `complete-level <n>`, `complete-all` | jump ahead (no reward parcels) |
 | `/parcels xp add/set <n>`, `level set <n>`, `balance add/set <n>` | team numbers |
 | `/parcels tick offer/mail`, `letter <quest>` | mail |
+| `/parcels tick daily`, `rush expire <quest>` | daily contract, rush orders |
+| `/parcels friendship list`, `friendship add <trader> <amount>` | trader friendship |
+| `/parcels reply <quest> [1-3]` | answer a trader |
 | `/parcels teams`, `backup`, `load <name>`, `reload` | admin |
 
 ### The computer (level 10)

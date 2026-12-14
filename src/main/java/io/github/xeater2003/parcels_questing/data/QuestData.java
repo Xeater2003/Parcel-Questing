@@ -10,9 +10,11 @@ import java.util.UUID;
 
 /** Everything read from config/parcels_questing. */
 public record QuestData(Map<String, Trader> traders, Map<UUID, Contract> contracts,
-                        Map<UUID, EndgameContract> endgame, List<Offer> offers, List<String> warnings) {
+                        Map<UUID, EndgameContract> endgame, List<Offer> offers,
+                        Map<UUID, DailyContract> daily, Features features, List<String> warnings) {
 
-    private static QuestData current = new QuestData(Map.of(), Map.of(), Map.of(), List.of(), List.of());
+    private static QuestData current = new QuestData(Map.of(), Map.of(), Map.of(), List.of(),
+            Map.of(), Features.ALL, List.of());
 
     public static QuestData get() {
         return current;
@@ -24,7 +26,9 @@ public record QuestData(Map<String, Trader> traders, Map<UUID, Contract> contrac
 
     public Job job(UUID id) {
         Contract c = contracts.get(id);
-        return c != null ? c : endgame.get(id);
+        if (c != null) return c;
+        Job other = endgame.get(id);
+        return other != null ? other : daily.get(id);
     }
 
     /** Finds by UUID or, ignoring case, by title. Several results means the name is ambiguous. */
@@ -40,6 +44,11 @@ public record QuestData(Map<String, Trader> traders, Map<UUID, Contract> contrac
         }
         if (found.isEmpty()) {
             for (EndgameContract c : endgame.values()) {
+                if (c.title().equalsIgnoreCase(idOrName)) found.add(c);
+            }
+        }
+        if (found.isEmpty()) {
+            for (DailyContract c : daily.values()) {
                 if (c.title().equalsIgnoreCase(idOrName)) found.add(c);
             }
         }

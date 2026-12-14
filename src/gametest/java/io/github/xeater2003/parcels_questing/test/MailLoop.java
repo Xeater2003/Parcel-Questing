@@ -113,7 +113,7 @@ final class MailLoop {
         // A letter travels with the rewards.
         team.inbox.clearContent();
         Contract letterTest = new Contract(wood.id(), wood.name(), "", wood.trader(), 0, List.of(), false, 0, 0,
-                wood.wants(), List.of(), "Thank you!", null);
+                wood.wants(), List.of(), "Thank you!", null, null);
         Mail.sendRewards(team, letterTest, server.registryAccess());
         helper.assertTrue(mail(team).getFirst().is(ModRegistry.SEALED_ENVELOPE.get()), "letter alone is an envelope");
 

@@ -8,6 +8,8 @@ import io.github.xeater2003.parcels_questing.ServerConfig;
 import io.github.xeater2003.parcels_questing.computer.Emails;
 import io.github.xeater2003.parcels_questing.computer.Shop;
 import io.github.xeater2003.parcels_questing.data.Contract;
+import io.github.xeater2003.parcels_questing.data.FriendTier;
+import io.github.xeater2003.parcels_questing.data.Trader;
 import io.github.xeater2003.parcels_questing.data.ItemSpec;
 import io.github.xeater2003.parcels_questing.data.Job;
 import io.github.xeater2003.parcels_questing.data.Requirement;
@@ -81,7 +83,7 @@ public final class Mail {
 
     /** The regular offer: one random eligible contract, if there is room for it. */
     public static boolean offerRandom(Contracts team, boolean ignoreLimits) {
-        if (!ignoreLimits && (team.progress.active.size() >= ServerConfig.MAX_ACTIVE.get()
+        if (!ignoreLimits && (Contracts.limited(team.progress) >= ServerConfig.MAX_ACTIVE.get()
                 || hasEnvelope(team.progress, null))) return false;
         // Challenge contracts are never offered; they start on their own.
         List<Contract> choices = team.eligible().stream().filter(c -> !c.challenge()).toList();
@@ -138,10 +140,29 @@ public final class Mail {
         }
     }
 
+    /** A friendship tier's gift: sealed parcels with its items and note. */
+    public static void sendGift(TeamProgress team, Trader trader, String title, FriendTier tier,
+                                HolderLookup.Provider registries) {
+        List<ItemStack> items = new ArrayList<>();
+        tier.gift().forEach(spec -> items.addAll(stacks(spec, registries)));
+        boolean envelope = items.isEmpty();
+        if (tier.letter() != null && !tier.letter().isBlank()) {
+            ItemStack letter = new ItemStack(ModRegistry.LETTER.get());
+            letter.set(ModRegistry.LETTER_DATA.get(), new ModRegistry.LetterData(trader.name(), trader.skin(),
+                    trader.hideBody(), title, tier.letter(), VoiceInfo.NONE));
+            items.add(letter);
+        }
+        int size = ModRegistry.PARCEL.get().slots;
+        for (int i = 0; i < items.size(); i += size) {
+            deliver(team, PackageItem.sealed(envelope, items.subList(i, Math.min(i + size, items.size())), trader.name()));
+        }
+    }
+
     // --- hand-in ---
 
     /** Sends off everything in the outbox. What no contract needs stays behind. */
     public static void handIn(Contracts team) {
+        team.expireLate();
         var outbox = team.progress.outbox;
         for (int i = 0; i < outbox.getContainerSize(); i++) {
             ItemStack stack = outbox.getItem(i);
@@ -154,7 +175,7 @@ public final class Mail {
 
     // --- timers ---
 
-    private static long day(MinecraftServer server) {
+    public static long day(MinecraftServer server) {
         return Math.floorDiv(server.overworld().getDayTime() - ServerConfig.HAND_IN_TIME.get(), 24000L);
     }
 
@@ -178,6 +199,7 @@ public final class Mail {
             for (UUID id : List.copyOf(data.teams().keySet())) {
                 Contracts team = Contracts.of(server, id);
                 handIn(team);
+                team.expireDaily(day);
                 Shop.deliver(team.progress);
             }
         }
@@ -185,6 +207,8 @@ public final class Mail {
             if (party.getOnlineMembers().isEmpty()) continue;
             Contracts team = Contracts.of(server, party);
             refill(team.progress);
+            team.expireLate();
+            team.daily(day);
             // Checked every second, so members who log in or join later get them too.
             int level = team.progress.level();
             for (var player : party.getOnlineMembers()) {

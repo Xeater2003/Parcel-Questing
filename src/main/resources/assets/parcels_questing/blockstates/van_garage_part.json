@@ -1,0 +1,409 @@
+{
+  "variants": {
+    "depth=0,facing=north,height=0,side=0": {
+      "model": "parcels_questing:block/garage/000"
+    },
+    "depth=0,facing=east,height=0,side=0": {
+      "model": "parcels_questing:block/garage/000",
+      "y": 90
+    },
+    "depth=0,facing=south,height=0,side=0": {
+      "model": "parcels_questing:block/garage/000",
+      "y": 180
+    },
+    "depth=0,facing=west,height=0,side=0": {
+      "model": "parcels_questing:block/garage/000",
+      "y": 270
+    },
+    "depth=0,facing=north,height=1,side=0": {
+      "model": "parcels_questing:block/garage/001"
+    },
+    "depth=0,facing=east,height=1,side=0": {
+      "model": "parcels_questing:block/garage/001",
+      "y": 90
+    },
+    "depth=0,facing=south,height=1,side=0": {
+      "model": "parcels_questing:block/garage/001",
+      "y": 180
+    },
+    "depth=0,facing=west,height=1,side=0": {
+      "model": "parcels_questing:block/garage/001",
+      "y": 270
+    },
+    "depth=0,facing=north,height=2,side=0": {
+      "model": "parcels_questing:block/garage/002"
+    },
+    "depth=0,facing=east,height=2,side=0": {
+      "model": "parcels_questing:block/garage/002",
+      "y": 90
+    },
+    "depth=0,facing=south,height=2,side=0": {
+      "model": "parcels_questing:block/garage/002",
+      "y": 180
+    },
+    "depth=0,facing=west,height=2,side=0": {
+      "model": "parcels_questing:block/garage/002",
+      "y": 270
+    },
+    "depth=1,facing=north,height=0,side=0": {
+      "model": "parcels_questing:block/garage/010"
+    },
+    "depth=1,facing=east,height=0,side=0": {
+      "model": "parcels_questing:block/garage/010",
+      "y": 90
+    },
+    "depth=1,facing=south,height=0,side=0": {
+      "model": "parcels_questing:block/garage/010",
+      "y": 180
+    },
+    "depth=1,facing=west,height=0,side=0": {
+      "model": "parcels_questing:block/garage/010",
+      "y": 270
+    },
+    "depth=1,facing=north,height=1,side=0": {
+      "model": "parcels_questing:block/garage/011"
+    },
+    "depth=1,facing=east,height=1,side=0": {
+      "model": "parcels_questing:block/garage/011",
+      "y": 90
+    },
+    "depth=1,facing=south,height=1,side=0": {
+      "model": "parcels_questing:block/garage/011",
+      "y": 180
+    },
+    "depth=1,facing=west,height=1,side=0": {
+      "model": "parcels_questing:block/garage/011",
+      "y": 270
+    },
+    "depth=1,facing=north,height=2,side=0": {
+      "model": "parcels_questing:block/garage/012"
+    },
+    "depth=1,facing=east,height=2,side=0": {
+      "model": "parcels_questing:block/garage/012",
+      "y": 90
+    },
+    "depth=1,facing=south,height=2,side=0": {
+      "model": "parcels_questing:block/garage/012",
+      "y": 180
+    },
+    "depth=1,facing=west,height=2,side=0": {
+      "model": "parcels_questing:block/garage/012",
+      "y": 270
+    },
+    "depth=2,facing=north,height=0,side=0": {
+      "model": "parcels_questing:block/garage/020"
+    },
+    "depth=2,facing=east,height=0,side=0": {
+      "model": "parcels_questing:block/garage/020",
+      "y": 90
+    },
+    "depth=2,facing=south,height=0,side=0": {
+      "model": "parcels_questing:block/garage/020",
+      "y": 180
+    },
+    "depth=2,facing=west,height=0,side=0": {
+      "model": "parcels_questing:block/garage/020",
+      "y": 270
+    },
+    "depth=2,facing=north,height=1,side=0": {
+      "model": "parcels_questing:block/garage/021"
+    },
+    "depth=2,facing=east,height=1,side=0": {
+      "model": "parcels_questing:block/garage/021",
+      "y": 90
+    },
+    "depth=2,facing=south,height=1,side=0": {
+      "model": "parcels_questing:block/garage/021",
+      "y": 180
+    },
+    "depth=2,facing=west,height=1,side=0": {
+      "model": "parcels_questing:block/garage/021",
+      "y": 270
+    },
+    "depth=2,facing=north,height=2,side=0": {
+      "model": "parcels_questing:block/garage/022"
+    },
+    "depth=2,facing=east,height=2,side=0": {
+      "model": "parcels_questing:block/garage/022",
+      "y": 90
+    },
+    "depth=2,facing=south,height=2,side=0": {
+      "model": "parcels_questing:block/garage/022",
+      "y": 180
+    },
+    "depth=2,facing=west,height=2,side=0": {
+      "model": "parcels_questing:block/garage/022",
+      "y": 270
+    },
+    "depth=0,facing=north,height=0,side=1": {
+      "model": "parcels_questing:block/garage/100"
+    },
+    "depth=0,facing=east,height=0,side=1": {
+      "model": "parcels_questing:block/garage/100",
+      "y": 90
+    },
+    "depth=0,facing=south,height=0,side=1": {
+      "model": "parcels_questing:block/garage/100",
+      "y": 180
+    },
+    "depth=0,facing=west,height=0,side=1": {
+      "model": "parcels_questing:block/garage/100",
+      "y": 270
+    },
+    "depth=0,facing=north,height=1,side=1": {
+      "model": "parcels_questing:block/garage/101"
+    },
+    "depth=0,facing=east,height=1,side=1": {
+      "model": "parcels_questing:block/garage/101",
+      "y": 90
+    },
+    "depth=0,facing=south,height=1,side=1": {
+      "model": "parcels_questing:block/garage/101",
+      "y": 180
+    },
+    "depth=0,facing=west,height=1,side=1": {
+      "model": "parcels_questing:block/garage/101",
+      "y": 270
+    },
+    "depth=0,facing=north,height=2,side=1": {
+      "model": "parcels_questing:block/garage/102"
+    },
+    "depth=0,facing=east,height=2,side=1": {
+      "model": "parcels_questing:block/garage/102",
+      "y": 90
+    },
+    "depth=0,facing=south,height=2,side=1": {
+      "model": "parcels_questing:block/garage/102",
+      "y": 180
+    },
+    "depth=0,facing=west,height=2,side=1": {
+      "model": "parcels_questing:block/garage/102",
+      "y": 270
+    },
+    "depth=1,facing=north,height=0,side=1": {
+      "model": "parcels_questing:block/garage/110"
+    },
+    "depth=1,facing=east,height=0,side=1": {
+      "model": "parcels_questing:block/garage/110",
+      "y": 90
+    },
+    "depth=1,facing=south,height=0,side=1": {
+      "model": "parcels_questing:block/garage/110",
+      "y": 180
+    },
+    "depth=1,facing=west,height=0,side=1": {
+      "model": "parcels_questing:block/garage/110",
+      "y": 270
+    },
+    "depth=1,facing=north,height=1,side=1": {
+      "model": "parcels_questing:block/garage/111"
+    },
+    "depth=1,facing=east,height=1,side=1": {
+      "model": "parcels_questing:block/garage/111",
+      "y": 90
+    },
+    "depth=1,facing=south,height=1,side=1": {
+      "model": "parcels_questing:block/garage/111",
+      "y": 180
+    },
+    "depth=1,facing=west,height=1,side=1": {
+      "model": "parcels_questing:block/garage/111",
+      "y": 270
+    },
+    "depth=1,facing=north,height=2,side=1": {
+      "model": "parcels_questing:block/garage/112"
+    },
+    "depth=1,facing=east,height=2,side=1": {
+      "model": "parcels_questing:block/garage/112",
+      "y": 90
+    },
+    "depth=1,facing=south,height=2,side=1": {
+      "model": "parcels_questing:block/garage/112",
+      "y": 180
+    },
+    "depth=1,facing=west,height=2,side=1": {
+      "model": "parcels_questing:block/garage/112",
+      "y": 270
+    },
+    "depth=2,facing=north,height=0,side=1": {
+      "model": "parcels_questing:block/garage/120"
+    },
+    "depth=2,facing=east,height=0,side=1": {
+      "model": "parcels_questing:block/garage/120",
+      "y": 90
+    },
+    "depth=2,facing=south,height=0,side=1": {
+      "model": "parcels_questing:block/garage/120",
+      "y": 180
+    },
+    "depth=2,facing=west,height=0,side=1": {
+      "model": "parcels_questing:block/garage/120",
+      "y": 270
+    },
+    "depth=2,facing=north,height=1,side=1": {
+      "model": "parcels_questing:block/garage/121"
+    },
+    "depth=2,facing=east,height=1,side=1": {
+      "model": "parcels_questing:block/garage/121",
+      "y": 90
+    },
+    "depth=2,facing=south,height=1,side=1": {
+      "model": "parcels_questing:block/garage/121",
+      "y": 180
+    },
+    "depth=2,facing=west,height=1,side=1": {
+      "model": "parcels_questing:block/garage/121",
+      "y": 270
+    },
+    "depth=2,facing=north,height=2,side=1": {
+      "model": "parcels_questing:block/garage/122"
+    },
+    "depth=2,facing=east,height=2,side=1": {
+      "model": "parcels_questing:block/garage/122",
+      "y": 90
+    },
+    "depth=2,facing=south,height=2,side=1": {
+      "model": "parcels_questing:block/garage/122",
+      "y": 180
+    },
+    "depth=2,facing=west,height=2,side=1": {
+      "model": "parcels_questing:block/garage/122",
+      "y": 270
+    },
+    "depth=0,facing=north,height=0,side=2": {
+      "model": "parcels_questing:block/garage/200"
+    },
+    "depth=0,facing=east,height=0,side=2": {
+      "model": "parcels_questing:block/garage/200",
+      "y": 90
+    },
+    "depth=0,facing=south,height=0,side=2": {
+      "model": "parcels_questing:block/garage/200",
+      "y": 180
+    },
+    "depth=0,facing=west,height=0,side=2": {
+      "model": "parcels_questing:block/garage/200",
+      "y": 270
+    },
+    "depth=0,facing=north,height=1,side=2": {
+      "model": "parcels_questing:block/garage/201"
+    },
+    "depth=0,facing=east,height=1,side=2": {
+      "model": "parcels_questing:block/garage/201",
+      "y": 90
+    },
+    "depth=0,facing=south,height=1,side=2": {
+      "model": "parcels_questing:block/garage/201",
+      "y": 180
+    },
+    "depth=0,facing=west,height=1,side=2": {
+      "model": "parcels_questing:block/garage/201",
+      "y": 270
+    },
+    "depth=0,facing=north,height=2,side=2": {
+      "model": "parcels_questing:block/garage/202"
+    },
+    "depth=0,facing=east,height=2,side=2": {
+      "model": "parcels_questing:block/garage/202",
+      "y": 90
+    },
+    "depth=0,facing=south,height=2,side=2": {
+      "model": "parcels_questing:block/garage/202",
+      "y": 180
+    },
+    "depth=0,facing=west,height=2,side=2": {
+      "model": "parcels_questing:block/garage/202",
+      "y": 270
+    },
+    "depth=1,facing=north,height=0,side=2": {
+      "model": "parcels_questing:block/garage/210"
+    },
+    "depth=1,facing=east,height=0,side=2": {
+      "model": "parcels_questing:block/garage/210",
+      "y": 90
+    },
+    "depth=1,facing=south,height=0,side=2": {
+      "model": "parcels_questing:block/garage/210",
+      "y": 180
+    },
+    "depth=1,facing=west,height=0,side=2": {
+      "model": "parcels_questing:block/garage/210",
+      "y": 270
+    },
+    "depth=1,facing=north,height=1,side=2": {
+      "model": "parcels_questing:block/garage/211"
+    },
+    "depth=1,facing=east,height=1,side=2": {
+      "model": "parcels_questing:block/garage/211",
+      "y": 90
+    },
+    "depth=1,facing=south,height=1,side=2": {
+      "model": "parcels_questing:block/garage/211",
+      "y": 180
+    },
+    "depth=1,facing=west,height=1,side=2": {
+      "model": "parcels_questing:block/garage/211",
+      "y": 270
+    },
+    "depth=1,facing=north,height=2,side=2": {
+      "model": "parcels_questing:block/garage/212"
+    },
+    "depth=1,facing=east,height=2,side=2": {
+      "model": "parcels_questing:block/garage/212",
+      "y": 90
+    },
+    "depth=1,facing=south,height=2,side=2": {
+      "model": "parcels_questing:block/garage/212",
+      "y": 180
+    },
+    "depth=1,facing=west,height=2,side=2": {
+      "model": "parcels_questing:block/garage/212",
+      "y": 270
+    },
+    "depth=2,facing=north,height=0,side=2": {
+      "model": "parcels_questing:block/garage/220"
+    },
+    "depth=2,facing=east,height=0,side=2": {
+      "model": "parcels_questing:block/garage/220",
+      "y": 90
+    },
+    "depth=2,facing=south,height=0,side=2": {
+      "model": "parcels_questing:block/garage/220",
+      "y": 180
+    },
+    "depth=2,facing=west,height=0,side=2": {
+      "model": "parcels_questing:block/garage/220",
+      "y": 270
+    },
+    "depth=2,facing=north,height=1,side=2": {
+      "model": "parcels_questing:block/garage/221"
+    },
+    "depth=2,facing=east,height=1,side=2": {
+      "model": "parcels_questing:block/garage/221",
+      "y": 90
+    },
+    "depth=2,facing=south,height=1,side=2": {
+      "model": "parcels_questing:block/garage/221",
+      "y": 180
+    },
+    "depth=2,facing=west,height=1,side=2": {
+      "model": "parcels_questing:block/garage/221",
+      "y": 270
+    },
+    "depth=2,facing=north,height=2,side=2": {
+      "model": "parcels_questing:block/garage/222"
+    },
+    "depth=2,facing=east,height=2,side=2": {
+      "model": "parcels_questing:block/garage/222",
+      "y": 90
+    },
+    "depth=2,facing=south,height=2,side=2": {
+      "model": "parcels_questing:block/garage/222",
+      "y": 180
+    },
+    "depth=2,facing=west,height=2,side=2": {
+      "model": "parcels_questing:block/garage/222",
+      "y": 270
+    }
+  }
+}

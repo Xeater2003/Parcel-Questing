@@ -6,6 +6,7 @@ import io.github.xeater2003.parcels_questing.computer.Shop;
 import io.github.xeater2003.parcels_questing.data.Job;
 import io.github.xeater2003.parcels_questing.data.Offer;
 import io.github.xeater2003.parcels_questing.data.QuestData;
+import io.github.xeater2003.parcels_questing.progress.Choices;
 import io.github.xeater2003.parcels_questing.progress.Contracts;
 import io.github.xeater2003.parcels_questing.progress.TeamProgress;
 import net.minecraft.core.BlockPos;
@@ -103,7 +104,7 @@ public record ComputerState(BlockPos pos, int level, long money, String message,
                 case CONTRACT -> {
                     Job job = quests.job(email.target());
                     subject = job.trader().name() + ": " + job.title();
-                    contract = List.of(Network.view(job, null, email.levelReceived()));
+                    contract = List.of(Network.view(job, progress, email.levelReceived()));
                 }
                 case OFFER -> {
                     Offer offer = quests.offers().stream().filter(o -> o.id().equals(email.target())).findFirst().orElseThrow();
@@ -121,11 +122,18 @@ public record ComputerState(BlockPos pos, int level, long money, String message,
             mails.add(new Mail(email.id(), email.type().name(), subject, body, email.read(), email.target(), contract));
         }
 
+        // Replies that are still owed sit on top of the mail.
+        for (var c : Choices.waiting(progress)) {
+            mails.addFirst(new Mail(c.id(), "REPLY", c.trader().name() + " wants an answer",
+                    c.question().isBlank() ? "About '" + c.title() + "': what do you say?" : c.question(), false, c.id(),
+                    List.of()));
+        }
+
         List<Listing> offers = new ArrayList<>();
         for (Offer offer : quests.offers()) {
             // Offers of mods that aren't installed can't be bought, so they aren't listed.
             BuiltInRegistries.ITEM.getOptional(offer.item().item()).ifPresent(item -> offers.add(new Listing(offer.id(),
-                    new ItemStack(item), offer.item().amount(), offer.price(), offer.levelRequirement(),
+                    new ItemStack(item), offer.item().amount(), Shop.price(progress, offer), offer.levelRequirement(),
                     Shop.available(progress, offer), offer.forEveryMember())));
         }
         offers.removeIf(o -> !o.unlocked);
@@ -139,7 +147,7 @@ public record ComputerState(BlockPos pos, int level, long money, String message,
         List<Entry> log = progress.completed.entrySet().stream()
                 .sorted(Map.Entry.<UUID, Long>comparingByValue().reversed())
                 .filter(e -> quests.contracts().containsKey(e.getKey()))
-                .map(e -> new Entry(e.getValue(), Network.view(quests.contracts().get(e.getKey()), null, 0)))
+                .map(e -> new Entry(e.getValue(), Network.view(quests.contracts().get(e.getKey()), progress, 0)))
                 .toList();
 
         return new ComputerState(pos, progress.level(), progress.money, message, mails, offers, notes, log);

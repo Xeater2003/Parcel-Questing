@@ -6,6 +6,11 @@ import io.github.xeater2003.parcels_questing.data.VoiceInfo;
 import io.github.xeater2003.parcels_questing.ParcelsQuesting;
 import io.github.xeater2003.parcels_questing.client.ClientScreens;
 import io.github.xeater2003.parcels_questing.data.Contract;
+import io.github.xeater2003.parcels_questing.data.Choice;
+import io.github.xeater2003.parcels_questing.data.DailyContract;
+import io.github.xeater2003.parcels_questing.progress.Contracts;
+import io.github.xeater2003.parcels_questing.progress.Friendship;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import io.github.xeater2003.parcels_questing.data.ItemSpec;
 import io.github.xeater2003.parcels_questing.data.Job;
 import io.github.xeater2003.parcels_questing.data.Requirement;
@@ -104,6 +109,8 @@ public final class Network {
                 (payload, context) -> ClientScreens.computer(payload));
         registrar.playToServer(ComputerAction.TYPE, ComputerAction.CODEC,
                 (payload, context) -> payload.handle((ServerPlayer) context.player()));
+        registrar.playToClient(OpenReply.TYPE, OpenReply.CODEC,
+                (payload, context) -> ClientScreens.reply(payload));
         registrar.playToClient(ShowWelcome.TYPE, ShowWelcome.CODEC,
                 (payload, context) -> ClientScreens.welcome());
         registrar.playToClient(PlayVoice.TYPE, PlayVoice.CODEC,
@@ -124,6 +131,39 @@ public final class Network {
         boolean completed = title.equals("Contract completed");
         send(server, teamId, new Toast(title, job.title(), job.trader().skin(), job.trader().hideBody(),
                 completed ? VoiceInfo.completion(job) : VoiceInfo.NONE));
+    }
+
+    public static void toast(MinecraftServer server, UUID teamId, String title, String text, String skin,
+                             boolean hideBody, VoiceInfo voice) {
+        send(server, teamId, new Toast(title, text, skin, hideBody, voice));
+    }
+
+    public record OpenReply(UUID id, String title, String trader, String skin, boolean hideBody, String question,
+                            List<String> options) implements CustomPacketPayload {
+        static final Type<OpenReply> TYPE = payloadId("open_reply");
+        static final StreamCodec<RegistryFriendlyByteBuf, OpenReply> CODEC = StreamCodec.of((buf, r) -> {
+            buf.writeUUID(r.id);
+            buf.writeUtf(r.title);
+            buf.writeUtf(r.trader);
+            buf.writeUtf(r.skin);
+            buf.writeBoolean(r.hideBody);
+            buf.writeUtf(r.question);
+            buf.writeCollection(r.options, (b, s) -> b.writeUtf(s));
+        }, buf -> new OpenReply(buf.readUUID(), buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readBoolean(),
+                buf.readUtf(), buf.readList(b -> b.readUtf())));
+
+        @Override
+        public Type<OpenReply> type() {
+            return TYPE;
+        }
+    }
+
+    /** Returns false when this player's client can't show it. */
+    public static boolean openReply(ServerPlayer player, Contract c) {
+        if (!player.connection.hasChannel(OpenReply.TYPE)) return false;
+        PacketDistributor.sendToPlayer(player, new OpenReply(c.id(), c.title(), c.trader().name(), c.trader().skin(),
+                c.trader().hideBody(), c.question(), c.choices().stream().map(Choice::text).toList()));
+        return true;
     }
 
     public static void toast(MinecraftServer server, UUID teamId, String title, String text, String skin, boolean hideBody) {
@@ -153,6 +193,27 @@ public final class Network {
         return icons.stream().filter(s -> !s.isEmpty()).limit(16).toList();
     }
 
+    /** The line about deadlines and daily contracts, or empty. */
+    private static String note(Job job, TeamProgress.Active active, TeamProgress team) {
+        if (team != null && job instanceof Contract c && team.completed.containsKey(c.id())) {
+            Integer pick = team.choices.get(c.id());
+            if (pick != null && pick < c.choices().size()) return "You replied: " + c.choices().get(pick).text();
+        }
+        if (job instanceof DailyContract) return "Daily contract: ends at the next morning delivery";
+        var rush = Contracts.rushOf(job);
+        if (rush == null) return "";
+        String bonus = rush.bonusXp() > 0 || rush.bonusMoney() > 0
+                ? " for +" + rush.bonusXp() + " XP, +$" + rush.bonusMoney() : "";
+        String late = rush.cancel() ? " or it is cancelled" : "";
+        if (active == null || active.started == Long.MIN_VALUE) {
+            return "Rush: deliver within " + rush.minutes() + " min" + bonus + late;
+        }
+        long left = active.started + rush.minutes() * 1200L
+                - ServerLifecycleHooks.getCurrentServer().overworld().getGameTime();
+        if (left < 0) return "Rush: too late for the bonus";
+        return "Rush: " + (left + 1199) / 1200 + " min left" + bonus + late;
+    }
+
     /** levelReceived only matters for a contract that isn't active. */
     static ContractView view(Job job, TeamProgress team, int levelReceived) {
         TeamProgress.Active active = team == null ? null : team.active.get(job.id());
@@ -174,7 +235,7 @@ public final class Network {
         }
         var trader = job.trader();
         return new ContractView(Component.literal(job.title()), trader.name(), trader.profession(), trader.skin(),
-                trader.hideBody(), contract == null ? "" : contract.description(), wants, rewards, job.xp(), job.money(),
+                trader.hideBody(), job.description(), note(job, active, team), Friendship.line(team, trader), wants, rewards, job.xp(), job.money(),
                 VoiceInfo.of(job), icons);
     }
 }

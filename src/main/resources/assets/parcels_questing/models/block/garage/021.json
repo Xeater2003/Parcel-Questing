@@ -1,0 +1,82 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "parcels_questing:block/garage_wall",
+    "wall": "parcels_questing:block/garage_wall",
+    "brick": "parcels_questing:block/garage_brick",
+    "window": "parcels_questing:block/garage_window",
+    "pillar": "parcels_questing:block/garage_pillar",
+    "shutter": "parcels_questing:block/garage_shutter",
+    "fascia": "parcels_questing:block/garage_fascia",
+    "sign": "parcels_questing:block/garage_sign",
+    "roof": "parcels_questing:block/garage_roof",
+    "floor": "parcels_questing:block/garage_floor",
+    "line": "parcels_questing:block/garage_line"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        13
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wall"
+        },
+        "south": {
+          "texture": "#wall"
+        },
+        "east": {
+          "texture": "#wall"
+        },
+        "west": {
+          "texture": "#wall"
+        },
+        "up": {
+          "texture": "#wall"
+        },
+        "down": {
+          "texture": "#wall"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wall"
+        },
+        "south": {
+          "texture": "#wall"
+        },
+        "east": {
+          "texture": "#wall"
+        },
+        "west": {
+          "texture": "#wall"
+        },
+        "up": {
+          "texture": "#wall"
+        },
+        "down": {
+          "texture": "#wall"
+        }
+      }
+    }
+  ]
+}

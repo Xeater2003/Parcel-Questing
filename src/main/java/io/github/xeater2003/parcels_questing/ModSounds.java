@@ -14,6 +14,8 @@ public final class ModSounds {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> DRONE_FLY = sound("drone_fly");
     public static final DeferredHolder<SoundEvent, SoundEvent> DRONE_CRASH = sound("drone_crash");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VAN_DRIVE = sound("van_drive");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROCKET_FLY = sound("rocket_fly");
     public static final DeferredHolder<SoundEvent, SoundEvent> CASH_REGISTER = sound("cash_register");
     public static final DeferredHolder<SoundEvent, SoundEvent> ELECTROCUTE = sound("electrocute");
 

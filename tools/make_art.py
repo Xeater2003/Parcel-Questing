@@ -25,6 +25,40 @@ PALETTE = {k: rgb(v) for k, v in {
 }.items()}
 
 ITEMS = {
+    "van_keys": """
+................
+................
+................
+...kkkk.........
+..kYyyYk........
+.kYk..kYk.......
+.kyk..kykkkkkkk.
+.kyk..kyyyyyyyk.
+.kYk..kYkkkkykk.
+..kYyyYk..kyk...
+...kkkk...kkk...
+....krrk........
+....krrrk.......
+....kRrrk.......
+.....kkk........
+................""",
+    "rocket_engine": """
+................
+....kkkkkkkk....
+....kIIIIIIk....
+....kiiiiiik....
+.....kDDDDk.....
+....kkkkkkkk....
+....kIIIIIik....
+...kIIiiiiiik...
+...kIiiiiiiDk...
+..kIIiiiiiiDDk..
+..kIiiiiiiiDDk..
+..kkkkkkkkkkkk..
+....ryyyyyyr....
+.....ryyyyr.....
+......ryyr......
+.......rr.......""",
     "envelope": """
 ................
 ................
@@ -387,6 +421,7 @@ def cube(start, end, texture, **faces):
 
 def model(name, textures, elements, folder="block"):
     path = ASSETS / "models" / folder / f"{name}.json"
+    path.parent.mkdir(exist_ok=True)
     data = {"parent": "minecraft:block/block", "textures": {k: tex(v) for k, v in textures.items()}, "elements": elements}
     if name.startswith("bulletin_board"):
         data["display"] = {"gui": {"rotation": [0, 180, 0], "scale": [0.9, 0.9, 0.9]}}
@@ -455,11 +490,236 @@ def models():
           parts, folder="item")
 
 
+def vehicle_textures():
+    body = noise(0xc1302c, 40, 3); frame(body, 0xc1302c); body.rect(0, 9, 16, 2, rgb(0xfdf8ea)); save(body, "block", "van_body")
+    glass = noise(0x6fb4e8, 41, 3); frame(glass, 0x3b424e); glass.rect(3, 3, 3, 8, rgb(0xcdeafc)); save(glass, "block", "van_glass")
+    tyre = noise(0x22252c, 42, 3); tyre.circle(8, 8, 4, rgb(0x8d939e)); save(tyre, "block", "van_wheel")
+    hull = noise(0xe8eaf0, 43, 3); frame(hull, 0xd4d7df)
+    hull.circle(8, 7, 4, rgb(0x2f6bd8)); hull.circle(8, 7, 2, rgb(0xcdeafc)); save(hull, "block", "rocket_hull")
+    save(noise(0xd8433f, 44, 5), "block", "rocket_red")
+    station_textures()
+
+
+def station_textures():
+    """The garage's building materials, and the launch pad as one 48 x 48 picture cut into nine tiles."""
+    wall = noise(0xe4dcc8, 45, 3)
+    for x in range(0, 16, 4):
+        wall.rect(x, 0, 1, 16, rgb(0xf4eedd))
+        wall.rect(x + 3, 0, 1, 16, rgb(0xc4bba4))
+    save(wall, "block", "garage_wall")
+
+    brick = noise(0xa8483a, 46, 8)
+    for y in range(0, 16, 4):
+        brick.rect(0, y + 3, 16, 1, rgb(0xd5c9b4))
+        for x in range(3 if y % 8 else 7, 16, 8):
+            brick.rect(x, y, 1, 3, rgb(0xd5c9b4))
+    save(brick, "block", "garage_brick")
+
+    window = noise(0xe4dcc8, 45, 3)
+    window.rect(1, 2, 14, 12, rgb(0x5a3b2c))
+    window.rect(2, 3, 12, 10, rgb(0x7fc0ea))
+    for i in range(4):
+        window.rect(3 + i, 7 - i, 1, 2, rgb(0xd6efff))
+    window.rect(7, 3, 2, 10, rgb(0x5a3b2c))
+    window.rect(0, 14, 16, 1, rgb(0xf4eedd))
+    save(window, "block", "garage_window")
+
+    steel = noise(0x3b424e, 47, 3)
+    steel.rect(0, 0, 1, 16, rgb(0x5a6270))
+    steel.rect(15, 0, 1, 16, rgb(0x262b33))
+    save(steel, "block", "garage_pillar")
+
+    shutter = noise(0xaab0ba, 48, 2)
+    for y in range(0, 16, 3):
+        shutter.rect(0, y, 16, 1, rgb(0x6c737f))
+    save(shutter, "block", "garage_shutter")
+
+    fascia = noise(0xb93632, 49, 4)
+    fascia.rect(0, 0, 16, 2, rgb(0xfdf8ea))
+    fascia.rect(0, 14, 16, 2, rgb(0x7d2220))
+    save(fascia, "block", "garage_fascia")
+
+    # A parcel on a cream plate.
+    sign = noise(0xb93632, 49, 4)
+    sign.rect(2, 2, 12, 12, rgb(0xfdf8ea))
+    sign.rect(4, 5, 8, 7, rgb(0x7d5229))
+    sign.rect(5, 6, 6, 5, rgb(0xc99457))
+    sign.rect(5, 4, 6, 1, rgb(0xe0b070))
+    sign.rect(7, 4, 2, 7, rgb(0xf0dfae))
+    save(sign, "block", "garage_sign")
+
+    roof = noise(0x4a4f59, 50, 5)
+    for y in range(0, 16, 4):
+        roof.rect(0, y, 16, 1, rgb(0x353a43))
+        for x in range(2 if y % 8 else 6, 16, 8):
+            roof.rect(x, y, 1, 4, rgb(0x353a43))
+    save(roof, "block", "garage_roof")
+
+    floor = noise(0x80848c, 51, 5)
+    frame_line = rgb(0x70747c)
+    floor.rect(0, 0, 16, 1, frame_line)
+    floor.rect(0, 0, 1, 16, frame_line)
+    save(floor, "block", "garage_floor")
+    edge = noise(0xf2c230, 52, 4)
+    save(edge, "block", "garage_line")
+
+    rng = random.Random(53)
+    pad = art.Image(48, 48)
+    for y in range(48):
+        for x in range(48):
+            concrete = shade(rgb(0x8d9098), rng.randint(-4, 4))
+            from_edge = min(x, y, 47 - x, 47 - y)
+            d = math.hypot(x - 23.5, y - 23.5)
+            colour = concrete
+            if from_edge < 4:
+                colour = rgb(0xf2c230) if (x + y) % 8 < 4 else rgb(0x2b2f38)
+            elif from_edge == 4:
+                colour = rgb(0x5b5f68)
+            elif d < 4:
+                colour = rgb(0xd8433f)
+            elif d < 11:
+                # The flame pit, with a grate over it.
+                colour = rgb(0x555b66) if x % 4 == 1 or y % 4 == 1 else rgb(0x22252c)
+            elif d < 13:
+                colour = rgb(0x4a4f59)
+            elif 17 <= d < 19.5:
+                colour = rgb(0xfdf8ea)
+            elif abs(x - y) < 2 or abs(x + y - 47) < 2:
+                colour = rgb(0x767a83) if d > 19.5 else concrete
+            pad.set(x, y, colour)
+    for cx in (8, 39):
+        for cy in (8, 39):
+            pad.circle(cx, cy, 2, rgb(0x2b2f38))
+            pad.set(cx, cy, rgb(0xff6a5c))
+    for col in range(3):
+        for row in range(3):
+            tile = art.Image(16, 16)
+            for x in range(16):
+                for y in range(16):
+                    tile.set(x, y, pad.px[(row * 16 + y) * 48 + col * 16 + x])
+            save(tile, "block", f"pad_{col}_{row}")
+    save(pad, "block", "pad_full")
+    console = metal(54, 0x3b424e)
+    console.rect(3, 3, 10, 7, rgb(0x14161a))
+    console.rect(4, 4, 8, 5, rgb(0x52d6e8))
+    console.rect(5, 5, 4, 1, rgb(0x14161a))
+    console.rect(5, 7, 6, 1, rgb(0x14161a))
+    for x, c in ((4, 0xd8433f), (7, 0xf2c230), (10, 0x3fd17a)):
+        console.rect(x, 12, 2, 2, rgb(c))
+    save(console, "block", "pad_console")
+
+
+def station_models():
+    """The garage and launch pad are 3 x 3; every position has its own piece, drawn facing north (front at -z)."""
+    garage = {"particle": "garage_wall", **{k: f"garage_{k}" for k in (
+        "wall", "brick", "window", "pillar", "shutter", "fascia", "sign", "roof", "floor", "line")}}
+    pad = {"particle": "pad_console", "side": "garage_pillar", "console": "pad_console", "full": "pad_full"}
+    facings = {"north": 0, "east": 90, "south": 180, "west": 270}
+
+    def variant(name, y):
+        return {"model": f"{NS}:block/{name}", "y": y} if y else {"model": f"{NS}:block/{name}"}
+
+    def states(block, variants):
+        (ASSETS / "blockstates" / f"{block}.json").write_text(json.dumps({"variants": variants}, indent=2) + "\n")
+
+    def wall(x0, z0, x1, z1, height, texture="#wall"):
+        """A stretch of wall, on a brick base along the ground."""
+        if height == 0:
+            return [cube([x0, 0, z0], [x1, 7, z1], "#brick"), cube([x0, 7, z0], [x1, 16, z1], texture)]
+        return [cube([x0, 0, z0], [x1, 16, z1], texture)]
+
+    def garage_part(side, depth, height):
+        # Seen from the front, side 0 is on the east edge and side 2 on the west.
+        outer = (13, 16) if side == 0 else (0, 3)
+        parts = []
+        if height == 0:
+            parts.append(cube([0, 0, 0], [16, 2, 16], "#floor"))
+            if depth == 0:
+                parts.append(cube([0, 2, 0.5], [16, 2.1, 2.5], "#line"))
+        if height < 2:
+            if depth == 2:
+                parts += wall(0, 13, 16, 16, height)
+            if side != 1:
+                window = "#window" if depth == 1 and height == 1 else "#wall"
+                parts += wall(outer[0], 0, outer[1], 16, height, window)
+                if depth == 0:
+                    parts.append(cube([12 if side == 0 else 0, 0, -0.5], [16 if side == 0 else 4, 16, 3.5], "#pillar"))
+            return parts
+        parts.append(cube([0, 8, 0], [16, 11, 16], "#roof"))
+        # Walls up to the roof, and a low rim around the top of it.
+        if depth == 2:
+            parts += [cube([0, 0, 13], [16, 8, 16], "#wall"), cube([0, 11, 14], [16, 13, 16], "#pillar")]
+        if side != 1:
+            parts += [cube([outer[0], 0, 0], [outer[1], 8, 16], "#wall"),
+                      cube([14 if side == 0 else 0, 11, 0], [16 if side == 0 else 2, 13, 16], "#pillar")]
+        if depth == 0:
+            # The sign board over the door, with the shutter rolled up behind it.
+            front = "#sign" if side == 1 else "#fascia"
+            parts += [cube([0, 3, -0.6], [16, 15, 1.4], "#fascia", north=front),
+                      cube([0, 1, 1.4], [16, 4, 4], "#shutter")]
+        return parts
+
+    garage_parts, pad_parts = {}, {}
+    for side in range(3):
+        for depth in range(3):
+            tile = {**pad, "top": f"pad_{2 - side}_{depth}"}
+            parts = [cube([0, 0, 0], [16, 3, 16], "#side")]
+            parts[0]["faces"]["up"] = {"texture": "#top", "uv": [0, 0, 16, 16]}
+            if side == 1 and depth == 0:
+                # The block you placed: it carries the launch console.
+                console = cube([4, 3, 0.5], [12, 10, 4.5], "#side", north="#console")
+                model("launch_pad", tile, parts + [console])
+            else:
+                model(f"pad/{side}{depth}", tile, parts)
+            for height in range(3):
+                name = f"garage/{side}{depth}{height}"
+                model(name, garage, garage_part(side, depth, height))
+                for facing, y in facings.items():
+                    key = f"depth={depth},facing={facing},height={height},side={side}"
+                    garage_parts[key] = variant(name, y)
+                    # The pad is one layer; the other heights and the console's place never appear as parts.
+                    pad_parts[key] = variant("launch_pad" if side == 1 and depth == 0 else f"pad/{side}{depth}", y)
+    model("van_garage", garage, garage_part(1, 0, 0))
+    states("van_garage_part", garage_parts)
+    states("launch_pad_part", pad_parts)
+    # In the inventory they show as a small version of the whole thing.
+    model("van_garage", garage, [
+        cube([0, 0, 0], [16, 1, 16], "#floor"), *[cube(a, b, "#brick") for a, b in (
+            ([0, 1, 13], [16, 4, 16]), ([0, 1, 0], [2, 4, 13]), ([14, 1, 0], [16, 4, 13]))],
+        *[cube(a, b, "#wall") for a, b in (([0, 4, 13], [16, 10, 16]), ([0, 4, 0], [2, 10, 13]), ([14, 4, 0], [16, 10, 13]))],
+        cube([0, 10, 0], [16, 12, 16], "#roof"), cube([0, 9, -0.2], [16, 13, 1], "#fascia"),
+        cube([5, 8, -0.4], [11, 14, 1], "#fascia", north="#sign")], folder="item")
+    model("launch_pad", pad, [cube([0, 0, 0], [16, 2, 16], "#side", up="#full"),
+                              cube([5, 2, 1], [11, 7, 4], "#side", north="#console")], folder="item")
+
+
+def vehicle_models():
+    station_models()
+    wheels = [cube([x, 1, z], [x + 2, 5, z + 4], "#side" if False else "#wheel",
+                   east="#wheel", west="#wheel") for x in (2, 12) for z in (2, 11)]
+    model("van", {"particle": "van_body", "body": "van_body", "glass": "van_glass", "wheel": "van_wheel"},
+          [cube([3, 3, 0], [13, 13, 10], "#body"),
+           cube([3, 3, 10], [13, 8, 16], "#body"),
+           cube([3.5, 8, 10], [12.5, 12, 14], "#body", south="#glass", east="#glass", west="#glass")] + wheels,
+          folder="item")
+    model("rocket", {"particle": "rocket_hull", "hull": "rocket_hull", "red": "rocket_red"},
+          [cube([5, 2, 5], [11, 12, 11], "#hull"),
+           cube([5.5, 12, 5.5], [10.5, 14, 10.5], "#red"), cube([6.5, 14, 6.5], [9.5, 16, 9.5], "#red"),
+           cube([6, 0, 6], [10, 2, 10], "#red"), cube([4.8, 4, 4.8], [11.2, 5, 11.2], "#red"),
+           cube([3, 0, 7.5], [5, 6, 8.5], "#red"), cube([11, 0, 7.5], [13, 6, 8.5], "#red"),
+           cube([7.5, 0, 3], [8.5, 6, 5], "#red"), cube([7.5, 0, 11], [8.5, 6, 13], "#red")],
+          folder="item")
+
+
 def main():
     item_textures()
     fluid_textures()
     block_textures()
     models()
+    vehicle_textures()
+    vehicle_models()
+    for name in ("van_keys", "rocket_engine"):
+        flat_item(name)
     print("Art written")
 
 

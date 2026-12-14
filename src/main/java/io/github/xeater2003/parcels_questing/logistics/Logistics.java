@@ -104,7 +104,20 @@ public final class Logistics {
             () -> new MachineBlock(props(SoundType.METAL), MachineKind.LIQUIFIER));
     public static final DeferredBlock<MachineBlock> DRONE_PAD = BLOCKS.register("drone_pad",
             () -> new MachineBlock(props(SoundType.METAL), MachineKind.DRONE_PAD));
+    public static final DeferredBlock<MachineBlock> VAN_GARAGE = BLOCKS.register("van_garage",
+            () -> new MachineBlock(props(SoundType.METAL).pushReaction(PushReaction.BLOCK), MachineKind.VAN_GARAGE));
+    public static final DeferredBlock<MachineBlock> LAUNCH_PAD = BLOCKS.register("launch_pad",
+            () -> new MachineBlock(props(SoundType.METAL).pushReaction(PushReaction.BLOCK), MachineKind.LAUNCH_PAD));
+    public static final DeferredBlock<StationPart> GARAGE_PART = BLOCKS.register("van_garage_part",
+            () -> new StationPart(props(SoundType.METAL).pushReaction(PushReaction.BLOCK), MachineKind.VAN_GARAGE));
+    public static final DeferredBlock<StationPart> PAD_PART = BLOCKS.register("launch_pad_part",
+            () -> new StationPart(props(SoundType.METAL).pushReaction(PushReaction.BLOCK), MachineKind.LAUNCH_PAD));
+    /** No recipes: quests (or the shop) hand these out, and the garage and launch pad need them. */
+    public static final DeferredItem<Item> VAN_KEYS = ITEMS.registerSimpleItem("van_keys");
+    public static final DeferredItem<Item> ROCKET_ENGINE = ITEMS.registerSimpleItem("rocket_engine");
     static {
+        ITEMS.registerSimpleBlockItem(VAN_GARAGE);
+        ITEMS.registerSimpleBlockItem(LAUNCH_PAD);
         ITEMS.registerSimpleBlockItem(PACKAGER);
         ITEMS.registerSimpleBlockItem(LIQUIFIER);
         ITEMS.registerSimpleBlockItem(DRONE_PAD);
@@ -138,7 +151,8 @@ public final class Logistics {
                     BARRELS.stream().map(DeferredHolder::get).toArray(BarrelBlock[]::new)).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MachineBlockEntity>> MACHINE_ENTITY =
             BLOCK_ENTITIES.register("machine", () -> BlockEntityType.Builder.of(MachineBlockEntity::new,
-                    PACKAGER.get(), LIQUIFIER.get(), DRONE_PAD.get()).build(null));
+                    PACKAGER.get(), LIQUIFIER.get(), DRONE_PAD.get(),
+                    VAN_GARAGE.get(), LAUNCH_PAD.get()).build(null));
 
     public static final DeferredHolder<MenuType<?>, MenuType<MachineMenu>> MACHINE_MENU =
             MENUS.register("machine", () -> IMenuTypeExtension.create(MachineMenu::new));
@@ -146,6 +160,15 @@ public final class Logistics {
     public static final DeferredHolder<EntityType<?>, EntityType<Drone>> DRONE = ENTITIES.register("drone",
             () -> EntityType.Builder.<Drone>of(Drone::new, MobCategory.MISC).sized(0.8f, 0.35f).clientTrackingRange(10)
                     .updateInterval(1).build("drone"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Van>> VAN = ENTITIES.register("van",
+            () -> EntityType.Builder.<Van>of(Van::new, MobCategory.MISC).sized(2.0f, 1.9f).clientTrackingRange(10)
+                    .updateInterval(1).build("van"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Rocket>> ROCKET = ENTITIES.register("rocket",
+            () -> EntityType.Builder.<Rocket>of(Rocket::new, MobCategory.MISC).sized(2.0f, 5.0f).clientTrackingRange(12)
+                    .updateInterval(1).build("rocket"));
+    /** Only used to draw the van and the rocket. */
+    public static final DeferredItem<Item> VAN_MODEL = ITEMS.registerSimpleItem("van");
+    public static final DeferredItem<Item> ROCKET_MODEL = ITEMS.registerSimpleItem("rocket");
     /** Only used to draw the drone. */
     public static final DeferredItem<Item> DRONE_MODEL = ITEMS.registerSimpleItem("drone");
 
@@ -170,7 +193,14 @@ public final class Logistics {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, MACHINE_ENTITY.get(), (m, side) -> m.automation());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, MACHINE_ENTITY.get(), (m, side) -> m.energy);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, MACHINE_ENTITY.get(),
-                (m, side) -> m.kind == MachineKind.DRONE_PAD ? null : m.tank);
+                (m, side) -> m.kind.station() ? null : m.tank);
+        // Hoppers, pipes and cables work on any block of a big station.
+        event.registerBlock(Capabilities.ItemHandler.BLOCK, (level, pos, state, entity, side) ->
+                level.getBlockEntity(StationPart.station(pos, state)) instanceof MachineBlockEntity m ? m.automation() : null,
+                GARAGE_PART.get(), PAD_PART.get());
+        event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, entity, side) ->
+                level.getBlockEntity(StationPart.station(pos, state)) instanceof MachineBlockEntity m ? m.energy : null,
+                GARAGE_PART.get(), PAD_PART.get());
         for (int i = 0; i < TIERS; i++) {
             int capacity = BARREL_MB[i];
             event.registerItem(Capabilities.FluidHandler.ITEM,

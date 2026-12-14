@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "parcels_questing:block/van_garage"
+    },
+    "facing=east": {
+      "model": "parcels_questing:block/van_garage",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "parcels_questing:block/van_garage",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "parcels_questing:block/van_garage",
+      "y": 270
+    }
+  }
+}

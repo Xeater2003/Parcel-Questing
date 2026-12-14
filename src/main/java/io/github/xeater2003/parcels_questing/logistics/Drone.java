@@ -7,6 +7,8 @@ import io.github.xeater2003.parcels_questing.progress.Contracts;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -18,7 +20,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-/** Lives on a drone pad. Carries the cargo up, hands it in out of sight and flies back with what wasn't needed. */
+import java.util.ArrayList;
+import java.util.List;
+
+/** Lives on a drone pad. Carries the cargo up, hands it in out of sight and flies back with what wasn't needed.
+ * The van and the rocket are the same thing with another way of travelling. */
 public class Drone extends Entity {
     public enum State { LANDED, UP, DOWN }
 
@@ -28,7 +34,9 @@ public class Drone extends Entity {
             SynchedEntityData.defineId(Drone.class, EntityDataSerializers.ITEM_STACK);
 
     private BlockPos pad = BlockPos.ZERO;
-    private int padTier;
+    protected int padTier;
+    /** Everything on board; CARGO mirrors the first thing so clients can draw it. */
+    private final List<ItemStack> load = new ArrayList<>();
     private boolean humming;
 
     public Drone(EntityType<?> type, Level level) {
@@ -38,16 +46,27 @@ public class Drone extends Entity {
 
     public Drone(Level level, BlockPos pad) {
         this(Logistics.DRONE.get(), level);
-        this.pad = pad.immutable();
-        setPos(pad.getX() + 0.5, restingY(), pad.getZ() + 0.5);
+        dock(pad);
     }
 
-    private double restingY() {
+    protected Drone dock(BlockPos pad) {
+        this.pad = pad.immutable();
+        BlockPos spot = parking();
+        setPos(spot.getX() + 0.5, restingY(), spot.getZ() + 0.5);
+        return this;
+    }
+
+    /** The block it stands over: the pad itself, or the middle of a big station. */
+    protected BlockPos parking() {
+        return pad;
+    }
+
+    protected double restingY() {
         return pad.getY() + 0.25;
     }
 
     /** Above this it is out of the world and hands the cargo in. */
-    private double topY() {
+    protected double topY() {
         return level().getMaxBuildHeight() + pad.getY();
     }
 
@@ -67,10 +86,21 @@ public class Drone extends Entity {
         return pad;
     }
 
-    public void take(ItemStack cargo, int tier) {
-        entityData.set(CARGO, cargo);
+    public void take(List<ItemStack> cargo, int tier) {
+        load.clear();
+        load.addAll(cargo);
+        showCargo();
         padTier = tier;
         entityData.set(STATE, State.UP.ordinal());
+    }
+
+    public List<ItemStack> load() {
+        return load;
+    }
+
+    private void showCargo() {
+        load.removeIf(ItemStack::isEmpty);
+        entityData.set(CARGO, load.isEmpty() ? ItemStack.EMPTY : load.getFirst().copy());
     }
 
     /** Blocks per tick: heavier cargo is slower, a better pad is faster. */
@@ -79,9 +109,31 @@ public class Drone extends Entity {
         return 0.1 * (padTier + 1) / weight;
     }
 
+    /** One tick of the way out. True once it is far enough to hand everything in. */
+    protected boolean travelOut() {
+        setPos(getX(), getY() + speed(), getZ());
+        return getY() >= topY();
+    }
+
+    /** One tick of the way home. True once it is parked again. */
+    protected boolean travelHome() {
+        setPos(getX(), Math.max(restingY(), getY() - 0.1 * (padTier + 1)), getZ());
+        return getY() <= restingY();
+    }
+
+    /** Jumps most of the way home, for the test command. */
+    public void hurryHome() {
+        setPos(getX(), Math.min(getY(), pad.getY() + 12), getZ());
+    }
+
+    /** Trail and sound while it is away, on the client. */
+    protected void clientEffects() {
+        level().addParticle(ParticleTypes.FLAME, getX(), getY(), getZ(), 0, -0.05, 0);
+    }
+
     private MachineBlockEntity station() {
         return level().getBlockEntity(pad) instanceof MachineBlockEntity machine
-                && machine.kind == MachineKind.DRONE_PAD ? machine : null;
+                && machine.kind.station() ? machine : null;
     }
 
     @Override
@@ -89,26 +141,25 @@ public class Drone extends Entity {
         super.tick();
         if (level().isClientSide) {
             if (!landed()) {
-                level().addParticle(ParticleTypes.FLAME, getX(), getY(), getZ(), 0, -0.05, 0);
-                // Start the propeller loop; the sound follows the drone and stops itself.
+                clientEffects();
+                // Start the loop; the sound follows the vehicle and stops itself.
                 if (!humming) ClientScreens.droneSound(this);
             }
             humming = !landed();
             return;
         }
         MachineBlockEntity station = station();
-        // Only one drone per pad, and none without its pad.
+        // Only one vehicle per station, and none without its station.
         if (station == null || !getUUID().equals(station.drone)) {
             if (tickCount > 1) crash();
             return;
         }
+        station.vehicleSeen = blockPosition();
         if (landed()) return;
         if (state() == State.UP) {
-            setPos(getX(), getY() + speed(), getZ());
-            if (getY() >= topY()) deliver(station);
-        } else {
-            setPos(getX(), Math.max(restingY(), getY() - 0.1 * (padTier + 1)), getZ());
-            if (getY() <= restingY() && unload(station)) entityData.set(STATE, State.LANDED.ordinal());
+            if (travelOut()) deliver(station);
+        } else if (travelHome() && unload(station)) {
+            entityData.set(STATE, State.LANDED.ordinal());
         }
     }
 
@@ -116,20 +167,22 @@ public class Drone extends Entity {
     public void deliver(MachineBlockEntity station) {
         Contracts team = station.team() == null ? null : Contracts.of(level().getServer(), station.team());
         if (team != null) {
-            ItemStack cargo = cargo().copy();
-            Shipping.ship(team, cargo);
+            for (ItemStack stack : load) Shipping.ship(team, stack);
             team.completeFilled();
-            entityData.set(CARGO, cargo);
+            showCargo();
         }
         entityData.set(STATE, State.DOWN.ordinal());
     }
 
+    /** Puts what came back into free return slots. True once nothing is left on board. */
     private boolean unload(MachineBlockEntity station) {
-        if (cargo().isEmpty()) return true;
-        if (!station.items.getStackInSlot(2).isEmpty()) return false;
-        station.items.setStackInSlot(2, cargo().copy());
-        entityData.set(CARGO, ItemStack.EMPTY);
-        return true;
+        for (int slot = 0; slot < station.items.getSlots() && !load.isEmpty(); slot++) {
+            if (station.kind.isReturned(slot) && station.items.getStackInSlot(slot).isEmpty()) {
+                station.items.setStackInSlot(slot, load.removeFirst());
+            }
+        }
+        showCargo();
+        return load.isEmpty();
     }
 
     private void crash() {
@@ -137,7 +190,7 @@ public class Drone extends Entity {
             server.sendParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
             server.playSound(null, blockPosition(), ModSounds.DRONE_CRASH.get(), SoundSource.BLOCKS, 1, 1.2f);
         }
-        if (!cargo().isEmpty()) spawnAtLocation(cargo().copy());
+        load.forEach(stack -> spawnAtLocation(stack.copy()));
         discard();
     }
 
@@ -152,7 +205,11 @@ public class Drone extends Entity {
         pad = NbtUtils.readBlockPos(tag, "pad").orElse(BlockPos.ZERO);
         padTier = tag.getInt("padTier");
         entityData.set(STATE, tag.getInt("state"));
-        entityData.set(CARGO, ItemStack.parseOptional(registryAccess(), tag.getCompound("cargo")));
+        load.clear();
+        for (Tag t : tag.getList("load", Tag.TAG_COMPOUND)) ItemStack.parse(registryAccess(), t).ifPresent(load::add);
+        // Saved before vehicles could carry more than one thing.
+        if (tag.contains("cargo")) ItemStack.parse(registryAccess(), tag.getCompound("cargo")).ifPresent(load::add);
+        showCargo();
     }
 
     @Override
@@ -160,6 +217,8 @@ public class Drone extends Entity {
         tag.put("pad", NbtUtils.writeBlockPos(pad));
         tag.putInt("padTier", padTier);
         tag.putInt("state", entityData.get(STATE));
-        if (!cargo().isEmpty()) tag.put("cargo", cargo().save(registryAccess()));
+        ListTag list = new ListTag();
+        load.forEach(stack -> list.add(stack.save(registryAccess())));
+        tag.put("load", list);
     }
 }

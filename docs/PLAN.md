@@ -383,7 +383,7 @@ Validate on load: log a clear warning naming the contract for an unknown item, t
 - replaces the KubeJS "either disk" tag on "A Picture of the Cube" with a native **any of**.
 
 ### Tools to update afterwards
-- **Quest editor → "Manager"** (`tools/Reincorporated-Tools/quest-editor`): grows into a browser manager for **everything the mod lets you customise**, so no one edits JSON by hand. It covers:
+- **Quest editor → "Manager"** (`tools/parcels-questing-tools/quest-editor`): grows into a browser manager for **everything the mod lets you customise**, so no one edits JSON by hand. It covers:
   - quests: the any-of requirements, reward letters, voice fields with audio preview;
   - traders;
   - endgame contracts;

@@ -81,8 +81,7 @@ public final class Emails {
         if (job == null || team.progress.active.containsKey(job.id())) return false;
         team.give(job);
         // Endgame amounts depend on the level when the contract arrived, not when it was accepted.
-        team.progress.active.put(job.id(),
-                new TeamProgress.Active(email.levelReceived(), new long[job.wants().size()]));
+        team.progress.active.put(job.id(), team.activeNow(job, email.levelReceived()));
         return true;
     }
 
@@ -93,7 +92,7 @@ public final class Emails {
         long unaccepted = progress.emails.stream().filter(e -> e.type() == EmailType.CONTRACT).count();
         int maxMail = endgame ? ServerConfig.ENDGAME_MAX_UNACCEPTED.get() : ServerConfig.EMAIL_MAX_UNACCEPTED.get();
         int maxActive = endgame ? ServerConfig.ENDGAME_MAX_ACTIVE.get() : ServerConfig.EMAIL_MAX_ACTIVE.get();
-        if (!ignoreLimits && (unaccepted >= maxMail || progress.active.size() >= maxActive)) return false;
+        if (!ignoreLimits && (unaccepted >= maxMail || Contracts.limited(progress) >= maxActive)) return false;
         List<? extends Job> choices;
         if (endgame) {
             choices = QuestData.get().endgame().values().stream()

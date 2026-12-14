@@ -41,6 +41,8 @@ public final class ClientSetup {
     @SubscribeEvent
     static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(Logistics.DRONE.get(), DroneRenderer::new);
+        event.registerEntityRenderer(Logistics.VAN.get(), DroneRenderer::new);
+        event.registerEntityRenderer(Logistics.ROCKET.get(), DroneRenderer::new);
     }
 
     /** The textures of liquid energy. */

@@ -11,8 +11,10 @@ import net.minecraft.nbt.Tag;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /** One team's saved progress. Call ProgressData.setDirty() after changing it. */
@@ -20,10 +22,13 @@ public class TeamProgress {
     public static class Active {
         public final int levelReceived;
         private long[] progress;
+        /** World time when it was accepted, for deadlines; Long.MIN_VALUE if not known. */
+        public long started;
 
-        public Active(int levelReceived, long[] progress) {
+        public Active(int levelReceived, long[] progress, long started) {
             this.levelReceived = levelReceived;
             this.progress = progress;
+            this.started = started;
         }
 
         /** Sized to the contract, in case the quest file changed since it was saved. */
@@ -65,7 +70,15 @@ public class TeamProgress {
     public final List<Email> emails = new ArrayList<>();
     /** Shop orders arriving next morning. */
     public final List<ItemStack> deliveries = new ArrayList<>();
+    /** Extra friendship per trader on top of completed contracts, set by command. */
+    public final Map<String, Integer> friendBonus = new LinkedHashMap<>();
+    /** Friendship gifts already sent, as "trader:tier". */
+    public final Set<String> friendGifts = new LinkedHashSet<>();
+    /** Which reply was given after a contract, as an index into its choices. */
+    public final Map<UUID, Integer> choices = new LinkedHashMap<>();
     public boolean computerSent;
+    /** The day the team last got a daily contract. */
+    public long dailyDay = Long.MIN_VALUE;
     public boolean unlockAll;
 
     /** Hooks up saving: called whenever a mailbox slot or anything else changes. */
@@ -95,6 +108,7 @@ public class TeamProgress {
             entry.putUUID("id", id);
             entry.putInt("levelReceived", a.levelReceived);
             entry.putLongArray("progress", a.progress);
+            entry.putLong("started", a.started);
             activeList.add(entry);
         });
         tag.put("active", activeList);
@@ -122,7 +136,17 @@ public class TeamProgress {
         ListTag deliveryList = new ListTag();
         deliveries.forEach(stack -> deliveryList.add(stack.save(registries)));
         tag.put("deliveries", deliveryList);
+        CompoundTag bonus = new CompoundTag();
+        friendBonus.forEach(bonus::putInt);
+        tag.put("friendBonus", bonus);
+        CompoundTag gifts = new CompoundTag();
+        friendGifts.forEach(g -> gifts.putBoolean(g, true));
+        tag.put("friendGifts", gifts);
+        CompoundTag picked = new CompoundTag();
+        choices.forEach((id, choice) -> picked.putInt(id.toString(), choice));
+        tag.put("choices", picked);
         tag.putBoolean("computerSent", computerSent);
+        tag.putLong("dailyDay", dailyDay);
         tag.putBoolean("unlockAll", unlockAll);
         tag.put("outbox", saveSlots(outbox, registries));
         ListTag waitingList = new ListTag();
@@ -142,7 +166,8 @@ public class TeamProgress {
         p.endgame = tag.getBoolean("endgame");
         for (Tag t : tag.getList("active", Tag.TAG_COMPOUND)) {
             CompoundTag e = (CompoundTag) t;
-            p.active.put(e.getUUID("id"), new Active(e.getInt("levelReceived"), e.getLongArray("progress")));
+            p.active.put(e.getUUID("id"), new Active(e.getInt("levelReceived"), e.getLongArray("progress"),
+                    e.contains("started") ? e.getLong("started") : Long.MIN_VALUE));
         }
         for (Tag t : tag.getList("completed", Tag.TAG_COMPOUND)) {
             CompoundTag e = (CompoundTag) t;
@@ -156,7 +181,13 @@ public class TeamProgress {
         for (Tag t : tag.getList("deliveries", Tag.TAG_COMPOUND)) {
             ItemStack.parse(registries, t).ifPresent(p.deliveries::add);
         }
+        CompoundTag bonus = tag.getCompound("friendBonus");
+        bonus.getAllKeys().forEach(k -> p.friendBonus.put(k, bonus.getInt(k)));
+        p.friendGifts.addAll(tag.getCompound("friendGifts").getAllKeys());
+        CompoundTag picked = tag.getCompound("choices");
+        picked.getAllKeys().forEach(k -> p.choices.put(UUID.fromString(k), picked.getInt(k)));
         p.computerSent = tag.getBoolean("computerSent");
+        if (tag.contains("dailyDay")) p.dailyDay = tag.getLong("dailyDay");
         p.unlockAll = tag.getBoolean("unlockAll");
         loadSlots(p.inbox, tag.getList("inboxSlots", Tag.TAG_COMPOUND), registries);
         loadSlots(p.outbox, tag.getList("outbox", Tag.TAG_COMPOUND), registries);

@@ -2,6 +2,8 @@
   "values": [
     "parcels_questing:packager",
     "parcels_questing:energy_liquifier",
-    "parcels_questing:drone_pad"
+    "parcels_questing:drone_pad",
+    "parcels_questing:van_garage",
+    "parcels_questing:launch_pad"
   ]
 }

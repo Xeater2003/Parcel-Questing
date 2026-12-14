@@ -21,6 +21,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -67,7 +68,8 @@ public class DataLoader {
             String id = string(json, "id", null);
             if (id == null) throw new IllegalArgumentException("missing \"id\"");
             Trader trader = new Trader(id, string(json, "name", id), string(json, "profession", ""),
-                    string(json, "skin", ""), bool(json, "hideBody", false), voice(json));
+                    string(json, "skin", ""), bool(json, "hideBody", false), voice(json),
+                    loader.friendship(json, "trader '" + id + "'"));
             if (traders.put(id, trader) != null) loader.warnings.add("traders.json: trader '" + id + "' is defined twice");
         });
 
@@ -83,7 +85,8 @@ public class DataLoader {
                     loader.trader(json, traders, where), (int) number(json, "minLevel", 0), requires,
                     bool(json, "challenge", false), number(json, "xp", 0), number(json, "money", 0),
                     loader.requirements(json, where), loader.items(json, "rewards", where),
-                    string(json, "rewardLetter", null), voice(json)));
+                    string(json, "rewardLetter", null), voice(json), rush(json), friendNeed(json),
+                    string(json, "question", ""), choices(json)));
         });
 
         Map<UUID, EndgameContract> endgame = new LinkedHashMap<>();
@@ -106,13 +109,40 @@ public class DataLoader {
                     bool(json, "forEveryMember", false)));
         });
 
+        Map<UUID, DailyContract> daily = new LinkedHashMap<>();
+        if (Files.exists(folder().resolve("daily.json"))) {
+            loader.read("daily.json", "contracts", json -> {
+                UUID id = uuid(json, ids);
+                String name = string(json, "name", "Daily order");
+                String where = "daily contract '" + name + "'";
+                List<Requirement> wants = loader.requirements(json, where);
+                if (wants.isEmpty()) throw new IllegalArgumentException("wants nothing");
+                daily.put(id, new DailyContract(id, name, string(json, "description", ""),
+                        loader.trader(json, traders, where), (int) number(json, "minLevel", 0),
+                        number(json, "xp", 0), number(json, "money", 0), wants));
+            });
+        }
+        Features features = loader.features();
+
         loader.checkDependencies(contracts);
+        if (features.friendship()) loader.checkFriendships(contracts, traders);
+        for (Contract c : contracts.values()) {
+            for (Choice choice : c.choices()) {
+                for (UUID unlocked : choice.unlocks()) {
+                    if (!contracts.containsKey(unlocked) || unlocked.equals(c.id())) {
+                        loader.warnings.add("contract '" + c.name() + "': reply '" + choice.text()
+                                + "' unlocks a contract that doesn't exist");
+                    }
+                }
+            }
+        }
         contracts.values().forEach(c -> loader.checkVoice(c, "contract '" + c.name() + "'"));
         loader.missingMods.forEach((mod, users) -> loader.warnings.add("Mod '" + mod + "' is not installed; "
                 + users.size() + " entries use its content, e.g. " + users.iterator().next()));
 
         QuestData data = new QuestData(Collections.unmodifiableMap(traders), Collections.unmodifiableMap(contracts),
-                Collections.unmodifiableMap(endgame), List.copyOf(offers), List.copyOf(loader.warnings));
+                Collections.unmodifiableMap(endgame), List.copyOf(offers),
+                Collections.unmodifiableMap(daily), features, List.copyOf(loader.warnings));
         QuestData.set(data);
         data.warnings().forEach(w -> ParcelsQuesting.LOGGER.warn("[quest data] {}", w));
         ParcelsQuesting.LOGGER.info("Loaded {} contracts, {} traders, {} endgame contracts, {} offers ({} warnings)",
@@ -145,6 +175,80 @@ public class DataLoader {
         }
     }
 
+    private Features features() {
+        Path path = folder().resolve("features.json");
+        if (!Files.exists(path)) return Features.ALL;
+        try (Reader reader = Files.newBufferedReader(path)) {
+            JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
+            return new Features(bool(json, "rush", true), bool(json, "daily", true), bool(json, "friendship", true),
+                    (int) Math.clamp(number(json, "maxDiscount", 50), 0, 100), bool(json, "choices", true));
+        } catch (IOException | RuntimeException e) {
+            warnings.add("features.json could not be read: " + e.getMessage());
+            return Features.ALL;
+        }
+    }
+
+    private List<FriendTier> friendship(JsonObject json, String where) {
+        List<FriendTier> tiers = new ArrayList<>();
+        for (JsonElement e : array(json, "friendship")) {
+            JsonObject tier = e.getAsJsonObject();
+            tiers.add(new FriendTier((int) Math.max(1, number(tier, "at", 1)), string(tier, "name", ""),
+                    (int) Math.clamp(number(tier, "discount", 0), 0, 100), number(tier, "money", 0),
+                    items(tier, "gift", where), string(tier, "letter", null)));
+        }
+        tiers.sort(Comparator.comparingInt(FriendTier::at));
+        return List.copyOf(tiers);
+    }
+
+    private static FriendNeed friendNeed(JsonObject json) {
+        if (!json.has("requiresFriendship")) return null;
+        JsonObject need = json.getAsJsonObject("requiresFriendship");
+        return new FriendNeed(need.get("trader").getAsString(), (int) Math.max(1, number(need, "tier", 1)));
+    }
+
+    /** Warns about friendship contracts nobody could ever unlock. */
+    private void checkFriendships(Map<UUID, Contract> contracts, Map<String, Trader> traders) {
+        for (Contract c : contracts.values()) {
+            FriendNeed need = c.friend();
+            if (need == null) continue;
+            Trader trader = traders.get(need.trader());
+            String where = "contract '" + c.name() + "'";
+            if (trader == null || trader.friendship().size() < need.tier()) {
+                warnings.add(where + ": trader '" + need.trader() + "' has no friendship tier " + need.tier());
+                continue;
+            }
+            int at = trader.friendship().get(need.tier() - 1).at();
+            long open = contracts.values().stream().filter(o -> o.trader().id().equals(need.trader())
+                    && (o.friend() == null || !o.friend().trader().equals(need.trader()) || o.friend().tier() < need.tier())).count();
+            if (open < at) {
+                warnings.add(where + ": needs " + at + " contracts for " + trader.name() + " but only " + open
+                        + " can be done before it");
+            }
+        }
+    }
+
+    private static List<Choice> choices(JsonObject json) {
+        List<Choice> choices = new ArrayList<>();
+        for (JsonElement e : array(json, "choices")) {
+            JsonObject choice = e.getAsJsonObject();
+            String text = string(choice, "text", "");
+            if (text.isBlank() || choices.size() == 3) continue;
+            List<UUID> unlocks = new ArrayList<>();
+            for (JsonElement id : array(choice, "unlocks")) unlocks.add(UUID.fromString(id.getAsString()));
+            choices.add(new Choice(text, List.copyOf(unlocks), string(choice, "reply", ""),
+                    VoiceInfo.path(choice, "voice")));
+        }
+        return List.copyOf(choices);
+    }
+
+    private static Rush rush(JsonObject json) {
+        long minutes = number(json, "deadline", 0);
+        if (minutes <= 0) return null;
+        JsonObject bonus = json.has("rushBonus") ? json.getAsJsonObject("rushBonus") : new JsonObject();
+        return new Rush((int) Math.min(minutes, 100_000), number(bonus, "xp", 0), number(bonus, "money", 0),
+                string(json, "onLate", "drop").equals("cancel"));
+    }
+
     private Trader trader(JsonObject json, Map<String, Trader> traders, String where) {
         Trader base = Trader.UNKNOWN;
         String id = string(json, "trader", null);
@@ -154,7 +258,7 @@ public class DataLoader {
         }
         return new Trader(base.id(), string(json, "traderName", base.name()),
                 string(json, "profession", base.profession()), string(json, "skin", base.skin()),
-                bool(json, "hideBody", base.hideBody()), base.voice());
+                bool(json, "hideBody", base.hideBody()), base.voice(), base.friendship());
     }
 
     private List<Requirement> requirements(JsonObject json, String where) {

@@ -78,6 +78,12 @@ public record VoiceInfo(String line, List<Cue> cues, float volume, float pitch) 
         return line.isEmpty() ? NONE : new VoiceInfo(line, List.of(), volume(own, trader), number(trader, "pitch", 1));
     }
 
+    /** The line the trader answers a reply with. */
+    public static VoiceInfo reply(Job job, String line) {
+        JsonObject trader = json(job.trader().voice());
+        return line.isEmpty() ? NONE : new VoiceInfo(line, List.of(), number(trader, "volume", 1), number(trader, "pitch", 1));
+    }
+
     private static float volume(JsonObject own, JsonObject trader) {
         return number(own, "volume", number(trader, "volume", 1));
     }

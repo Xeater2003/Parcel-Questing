@@ -27,6 +27,8 @@ final class Gui {
         static final Theme BOARD = new Theme(0xFF6E4524, 0xFF8A5A32, 0xFFFDF8EA, 0xFFF0E5C9, 0xFFD3C29C);
         static final Theme PACKAGER = new Theme(0xFF4F5663, 0xFF6A7282, 0xFFF2F3F5, 0xFFE0E3E8, 0xFFBCC1CB);
         static final Theme LIQUIFIER = new Theme(0xFFB97D00, 0xFFD6960C, 0xFFFFF9E6, 0xFFF8EABA, 0xFFDDC677);
+        static final Theme GARAGE = new Theme(0xFF1F7A63, 0xFF2A9A7E, 0xFFF1F8F5, 0xFFDDEDE6, 0xFFA9CFC0);
+        static final Theme ROCKET = new Theme(0xFF4A2F7A, 0xFF6542A0, 0xFFF5F2FB, 0xFFE7E0F5, 0xFFC2B3E0);
         static final Theme DRONE = new Theme(0xFF23272F, 0xFF3A404C, 0xFFF6F3E6, 0xFFEAE4C8, 0xFFC9B969);
     }
 

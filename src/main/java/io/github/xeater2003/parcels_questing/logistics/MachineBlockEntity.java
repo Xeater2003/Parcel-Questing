@@ -1,6 +1,7 @@
 package io.github.xeater2003.parcels_questing.logistics;
 
 import io.github.xeater2003.parcels_questing.ServerConfig;
+import io.github.xeater2003.parcels_questing.block.TeamBlock;
 import io.github.xeater2003.parcels_questing.block.TeamBlockEntity;
 import io.github.xeater2003.parcels_questing.item.PackageItem;
 import net.minecraft.core.BlockPos;
@@ -25,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** The packager, energy liquifier and drone pad: three slots, a tank and a 16,000 FE buffer. */
+/** The machines and vehicle stations: some slots, a tank and a 16,000 FE buffer. */
 public class MachineBlockEntity extends TeamBlockEntity {
     public static final int CAPACITY = 16000;
 
@@ -70,6 +71,10 @@ public class MachineBlockEntity extends TeamBlockEntity {
     /** Liquifier only: true turns liquid back into FE. */
     public boolean reverse;
     public UUID drone;
+    /** Where the vehicle last ticked, so one that drove out of the loaded area isn't replaced. */
+    public BlockPos vehicleSeen;
+    /** Ticks since the cargo last changed. */
+    private int settled;
     private int ticks;
 
     public MachineBlockEntity(BlockPos pos, BlockState state) {
@@ -93,6 +98,7 @@ public class MachineBlockEntity extends TeamBlockEntity {
 
             @Override
             protected void onContentsChanged(int slot) {
+                if (kind.isCargo(slot)) settled = 0;
                 setChanged();
             }
         };
@@ -100,7 +106,7 @@ public class MachineBlockEntity extends TeamBlockEntity {
 
     /** A drone carries one thing: a single item, or one box or package with more inside. */
     public static int limit(MachineKind kind, int slot) {
-        return kind == MachineKind.DRONE_PAD && slot == 0 ? 1 : 64;
+        return kind.isCargo(slot) ? 1 : 64;
     }
 
     public static boolean accepts(MachineKind kind, int slot, ItemStack stack) {
@@ -110,13 +116,13 @@ public class MachineBlockEntity extends TeamBlockEntity {
                     : slot == 1 ? stack.getItem() instanceof StorageItem : upgrade;
             case LIQUIFIER -> slot == 0 ? stack.getCapability(Capabilities.EnergyStorage.ITEM) != null
                     : slot == 1 ? stack.getCapability(Capabilities.FluidHandler.ITEM) != null : upgrade;
-            // The last slot only gives back what a delivery didn't need.
-            case DRONE_PAD -> slot == 0 || slot == 1 && upgrade;
+            // Returned slots only give back what a delivery didn't need.
+            case DRONE_PAD, VAN_GARAGE, LAUNCH_PAD -> kind.isCargo(slot) || slot == MachineKind.UPGRADE && upgrade;
         };
     }
 
     public int tier() {
-        ItemStack stack = items.getStackInSlot(kind == MachineKind.DRONE_PAD ? 1 : 2);
+        ItemStack stack = items.getStackInSlot(kind.station() ? MachineKind.UPGRADE : 2);
         return stack.getItem() instanceof UpgradeItem upgrade ? upgrade.tier : 0;
     }
 
@@ -126,7 +132,9 @@ public class MachineBlockEntity extends TeamBlockEntity {
     }
 
     public boolean hasSky() {
-        return level.canSeeSky(worldPosition.above());
+        BlockPos open = kind == MachineKind.LAUNCH_PAD
+                ? StationPart.middle(worldPosition, getBlockState().getValue(TeamBlock.FACING)) : worldPosition;
+        return level.canSeeSky(open.above());
     }
 
     /** For hoppers and pipes: they can't pull a box out of the packager until it is full. */
@@ -152,7 +160,7 @@ public class MachineBlockEntity extends TeamBlockEntity {
                 boolean allowed = switch (kind) {
                     case PACKAGER -> slot == 1 && full(items.getStackInSlot(1));
                     case LIQUIFIER -> slot < 2;
-                    case DRONE_PAD -> slot == 2;
+                    case DRONE_PAD, VAN_GARAGE, LAUNCH_PAD -> kind.isReturned(slot);
                 };
                 return allowed ? items.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
             }
@@ -185,7 +193,7 @@ public class MachineBlockEntity extends TeamBlockEntity {
         switch (kind) {
             case PACKAGER -> pack();
             case LIQUIFIER -> liquify();
-            case DRONE_PAD -> launch();
+            case DRONE_PAD, VAN_GARAGE, LAUNCH_PAD -> launch();
         }
     }
 
@@ -264,25 +272,67 @@ public class MachineBlockEntity extends TeamBlockEntity {
         if (result.isSuccess()) items.setStackInSlot(1, result.getResult());
     }
 
-    // --- drone pad ---
+    // --- vehicle stations ---
+
+    public int tripEnergy() {
+        return ServerConfig.DRONE_FE.get() * switch (kind) {
+            case VAN_GARAGE -> 2;
+            case LAUNCH_PAD -> 4;
+            default -> 1;
+        };
+    }
+
+    /** What the screen should warn about, or null. */
+    public String problem() {
+        if (kind == MachineKind.VAN_GARAGE) {
+            return Road.from(level, worldPosition, getBlockState().getValue(TeamBlock.FACING)).size() < Road.SHORTEST
+                    ? "The van needs at least " + Road.SHORTEST + " blocks of road in front of the garage" : null;
+        }
+        return hasSky() ? null : "It has no access to the sky";
+    }
+
+    private Drone newVehicle() {
+        return switch (kind) {
+            case VAN_GARAGE -> new Van(level, worldPosition);
+            case LAUNCH_PAD -> new Rocket(level, worldPosition);
+            default -> new Drone(level, worldPosition);
+        };
+    }
 
     private void launch() {
-        if (ticks % 10 != 0 || !hasSky() || !(level instanceof ServerLevel server)) return;
+        settled++;
+        if (ticks % 10 != 0 || !(level instanceof ServerLevel server)) return;
+        if (kind != MachineKind.VAN_GARAGE && !hasSky()) return;
         Drone mine = drone != null && server.getEntity(drone) instanceof Drone d && !d.isRemoved() ? d : null;
         if (mine == null) {
-            // Wait a moment after loading, so a saved drone has a chance to appear.
-            if (ticks < 40) return;
-            mine = new Drone(server, worldPosition);
+            // Wait a moment after loading, so a saved vehicle has a chance to appear.
+            if (ticks < 40 || vehicleSeen != null && !server.isPositionEntityTicking(vehicleSeen)) return;
+            mine = newVehicle();
             server.addFreshEntity(mine);
             drone = mine.getUUID();
+            vehicleSeen = null;
             setChanged();
             return;
         }
-        ItemStack cargo = items.getStackInSlot(0);
-        int cost = ServerConfig.DRONE_FE.get();
-        if (cargo.isEmpty() || team() == null || !mine.landed() || energy.getEnergyStored() < cost) return;
+        int cost = tripEnergy();
+        if (team() == null || !mine.landed() || energy.getEnergyStored() < cost) return;
+        int waiting = 0;
+        for (int slot = 0; slot < items.getSlots(); slot++) {
+            if (kind.isCargo(slot) && !items.getStackInSlot(slot).isEmpty()) waiting++;
+        }
+        // With room for more, it waits until nothing has been added for five seconds.
+        if (waiting == 0 || waiting < kind.cargo && settled < 100) return;
+        if (mine instanceof Van van) {
+            var road = Road.from(level, worldPosition, getBlockState().getValue(TeamBlock.FACING));
+            if (road.size() < Road.SHORTEST) return;
+            van.follow(road);
+        }
+        List<ItemStack> cargo = new ArrayList<>();
+        for (int slot = 0; slot < items.getSlots(); slot++) {
+            if (kind.isCargo(slot) && !items.getStackInSlot(slot).isEmpty()) cargo.add(items.extractItem(slot, 1, false));
+        }
         energy.extractEnergy(cost, false);
-        mine.take(items.extractItem(0, 1, false), tier());
+        mine.take(cargo, tier());
     }
 
     @Override
@@ -293,6 +343,7 @@ public class MachineBlockEntity extends TeamBlockEntity {
         tag.putInt("energy", energy.getEnergyStored());
         tag.putBoolean("reverse", reverse);
         if (drone != null) tag.putUUID("drone", drone);
+        if (vehicleSeen != null) tag.putLong("vehicleSeen", vehicleSeen.asLong());
     }
 
     @Override
@@ -303,5 +354,6 @@ public class MachineBlockEntity extends TeamBlockEntity {
         energy.deserializeNBT(registries, net.minecraft.nbt.IntTag.valueOf(tag.getInt("energy")));
         reverse = tag.getBoolean("reverse");
         drone = tag.hasUUID("drone") ? tag.getUUID("drone") : null;
+        vehicleSeen = tag.contains("vehicleSeen") ? BlockPos.of(tag.getLong("vehicleSeen")) : null;
     }
 }

@@ -52,7 +52,8 @@ final class ComputerTest {
         QuestData real = QuestData.get();
         Offer bread = new Offer(UUID.randomUUID(),
                 new ItemSpec(ResourceLocation.withDefaultNamespace("bread"), 3, null), 50, 5, false);
-        QuestData.set(new QuestData(real.traders(), real.contracts(), real.endgame(), List.of(bread), List.of()));
+        QuestData.set(new QuestData(real.traders(), real.contracts(), real.endgame(), List.of(bread),
+                real.daily(), real.features(), List.of()));
 
         // Reaching the computer level: one computer, plus "Now available" mails.
         CommandGameTest.run(player, "parcels level set 10", true);

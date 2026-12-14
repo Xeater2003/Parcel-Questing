@@ -55,5 +55,15 @@
   "subtitles.parcels_questing.drone_crash": "Drone crashes",
   "subtitles.parcels_questing.cash_register": "Cash register rings",
   "subtitles.parcels_questing.electrocute": "Electricity zaps",
-  "config.jade.plugin_parcels_questing.team_owner": "Parcels team owner"
+  "config.jade.plugin_parcels_questing.team_owner": "Parcels team owner",
+  "block.parcels_questing.van_garage": "Delivery Garage",
+  "block.parcels_questing.launch_pad": "Rocket Launch Pad",
+  "item.parcels_questing.van_keys": "Van Keys",
+  "item.parcels_questing.rocket_engine": "Rocket Engine",
+  "item.parcels_questing.van": "Delivery Van",
+  "item.parcels_questing.rocket": "Cargo Rocket",
+  "entity.parcels_questing.van": "Delivery Van",
+  "entity.parcels_questing.rocket": "Cargo Rocket",
+  "subtitles.parcels_questing.van_drive": "Van drives",
+  "subtitles.parcels_questing.rocket_fly": "Rocket roars"
 }

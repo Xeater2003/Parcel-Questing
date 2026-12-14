@@ -1,0 +1,409 @@
+{
+  "variants": {
+    "depth=0,facing=north,height=0,side=0": {
+      "model": "parcels_questing:block/pad/00"
+    },
+    "depth=0,facing=east,height=0,side=0": {
+      "model": "parcels_questing:block/pad/00",
+      "y": 90
+    },
+    "depth=0,facing=south,height=0,side=0": {
+      "model": "parcels_questing:block/pad/00",
+      "y": 180
+    },
+    "depth=0,facing=west,height=0,side=0": {
+      "model": "parcels_questing:block/pad/00",
+      "y": 270
+    },
+    "depth=0,facing=north,height=1,side=0": {
+      "model": "parcels_questing:block/pad/00"
+    },
+    "depth=0,facing=east,height=1,side=0": {
+      "model": "parcels_questing:block/pad/00",
+      "y": 90
+    },
+    "depth=0,facing=south,height=1,side=0": {
+      "model": "parcels_questing:block/pad/00",
+      "y": 180
+    },
+    "depth=0,facing=west,height=1,side=0": {
+      "model": "parcels_questing:block/pad/00",
+      "y": 270
+    },
+    "depth=0,facing=north,height=2,side=0": {
+      "model": "parcels_questing:block/pad/00"
+    },
+    "depth=0,facing=east,height=2,side=0": {
+      "model": "parcels_questing:block/pad/00",
+      "y": 90
+    },
+    "depth=0,facing=south,height=2,side=0": {
+      "model": "parcels_questing:block/pad/00",
+      "y": 180
+    },
+    "depth=0,facing=west,height=2,side=0": {
+      "model": "parcels_questing:block/pad/00",
+      "y": 270
+    },
+    "depth=1,facing=north,height=0,side=0": {
+      "model": "parcels_questing:block/pad/01"
+    },
+    "depth=1,facing=east,height=0,side=0": {
+      "model": "parcels_questing:block/pad/01",
+      "y": 90
+    },
+    "depth=1,facing=south,height=0,side=0": {
+      "model": "parcels_questing:block/pad/01",
+      "y": 180
+    },
+    "depth=1,facing=west,height=0,side=0": {
+      "model": "parcels_questing:block/pad/01",
+      "y": 270
+    },
+    "depth=1,facing=north,height=1,side=0": {
+      "model": "parcels_questing:block/pad/01"
+    },
+    "depth=1,facing=east,height=1,side=0": {
+      "model": "parcels_questing:block/pad/01",
+      "y": 90
+    },
+    "depth=1,facing=south,height=1,side=0": {
+      "model": "parcels_questing:block/pad/01",
+      "y": 180
+    },
+    "depth=1,facing=west,height=1,side=0": {
+      "model": "parcels_questing:block/pad/01",
+      "y": 270
+    },
+    "depth=1,facing=north,height=2,side=0": {
+      "model": "parcels_questing:block/pad/01"
+    },
+    "depth=1,facing=east,height=2,side=0": {
+      "model": "parcels_questing:block/pad/01",
+      "y": 90
+    },
+    "depth=1,facing=south,height=2,side=0": {
+      "model": "parcels_questing:block/pad/01",
+      "y": 180
+    },
+    "depth=1,facing=west,height=2,side=0": {
+      "model": "parcels_questing:block/pad/01",
+      "y": 270
+    },
+    "depth=2,facing=north,height=0,side=0": {
+      "model": "parcels_questing:block/pad/02"
+    },
+    "depth=2,facing=east,height=0,side=0": {
+      "model": "parcels_questing:block/pad/02",
+      "y": 90
+    },
+    "depth=2,facing=south,height=0,side=0": {
+      "model": "parcels_questing:block/pad/02",
+      "y": 180
+    },
+    "depth=2,facing=west,height=0,side=0": {
+      "model": "parcels_questing:block/pad/02",
+      "y": 270
+    },
+    "depth=2,facing=north,height=1,side=0": {
+      "model": "parcels_questing:block/pad/02"
+    },
+    "depth=2,facing=east,height=1,side=0": {
+      "model": "parcels_questing:block/pad/02",
+      "y": 90
+    },
+    "depth=2,facing=south,height=1,side=0": {
+      "model": "parcels_questing:block/pad/02",
+      "y": 180
+    },
+    "depth=2,facing=west,height=1,side=0": {
+      "model": "parcels_questing:block/pad/02",
+      "y": 270
+    },
+    "depth=2,facing=north,height=2,side=0": {
+      "model": "parcels_questing:block/pad/02"
+    },
+    "depth=2,facing=east,height=2,side=0": {
+      "model": "parcels_questing:block/pad/02",
+      "y": 90
+    },
+    "depth=2,facing=south,height=2,side=0": {
+      "model": "parcels_questing:block/pad/02",
+      "y": 180
+    },
+    "depth=2,facing=west,height=2,side=0": {
+      "model": "parcels_questing:block/pad/02",
+      "y": 270
+    },
+    "depth=0,facing=north,height=0,side=1": {
+      "model": "parcels_questing:block/launch_pad"
+    },
+    "depth=0,facing=east,height=0,side=1": {
+      "model": "parcels_questing:block/launch_pad",
+      "y": 90
+    },
+    "depth=0,facing=south,height=0,side=1": {
+      "model": "parcels_questing:block/launch_pad",
+      "y": 180
+    },
+    "depth=0,facing=west,height=0,side=1": {
+      "model": "parcels_questing:block/launch_pad",
+      "y": 270
+    },
+    "depth=0,facing=north,height=1,side=1": {
+      "model": "parcels_questing:block/launch_pad"
+    },
+    "depth=0,facing=east,height=1,side=1": {
+      "model": "parcels_questing:block/launch_pad",
+      "y": 90
+    },
+    "depth=0,facing=south,height=1,side=1": {
+      "model": "parcels_questing:block/launch_pad",
+      "y": 180
+    },
+    "depth=0,facing=west,height=1,side=1": {
+      "model": "parcels_questing:block/launch_pad",
+      "y": 270
+    },
+    "depth=0,facing=north,height=2,side=1": {
+      "model": "parcels_questing:block/launch_pad"
+    },
+    "depth=0,facing=east,height=2,side=1": {
+      "model": "parcels_questing:block/launch_pad",
+      "y": 90
+    },
+    "depth=0,facing=south,height=2,side=1": {
+      "model": "parcels_questing:block/launch_pad",
+      "y": 180
+    },
+    "depth=0,facing=west,height=2,side=1": {
+      "model": "parcels_questing:block/launch_pad",
+      "y": 270
+    },
+    "depth=1,facing=north,height=0,side=1": {
+      "model": "parcels_questing:block/pad/11"
+    },
+    "depth=1,facing=east,height=0,side=1": {
+      "model": "parcels_questing:block/pad/11",
+      "y": 90
+    },
+    "depth=1,facing=south,height=0,side=1": {
+      "model": "parcels_questing:block/pad/11",
+      "y": 180
+    },
+    "depth=1,facing=west,height=0,side=1": {
+      "model": "parcels_questing:block/pad/11",
+      "y": 270
+    },
+    "depth=1,facing=north,height=1,side=1": {
+      "model": "parcels_questing:block/pad/11"
+    },
+    "depth=1,facing=east,height=1,side=1": {
+      "model": "parcels_questing:block/pad/11",
+      "y": 90
+    },
+    "depth=1,facing=south,height=1,side=1": {
+      "model": "parcels_questing:block/pad/11",
+      "y": 180
+    },
+    "depth=1,facing=west,height=1,side=1": {
+      "model": "parcels_questing:block/pad/11",
+      "y": 270
+    },
+    "depth=1,facing=north,height=2,side=1": {
+      "model": "parcels_questing:block/pad/11"
+    },
+    "depth=1,facing=east,height=2,side=1": {
+      "model": "parcels_questing:block/pad/11",
+      "y": 90
+    },
+    "depth=1,facing=south,height=2,side=1": {
+      "model": "parcels_questing:block/pad/11",
+      "y": 180
+    },
+    "depth=1,facing=west,height=2,side=1": {
+      "model": "parcels_questing:block/pad/11",
+      "y": 270
+    },
+    "depth=2,facing=north,height=0,side=1": {
+      "model": "parcels_questing:block/pad/12"
+    },
+    "depth=2,facing=east,height=0,side=1": {
+      "model": "parcels_questing:block/pad/12",
+      "y": 90
+    },
+    "depth=2,facing=south,height=0,side=1": {
+      "model": "parcels_questing:block/pad/12",
+      "y": 180
+    },
+    "depth=2,facing=west,height=0,side=1": {
+      "model": "parcels_questing:block/pad/12",
+      "y": 270
+    },
+    "depth=2,facing=north,height=1,side=1": {
+      "model": "parcels_questing:block/pad/12"
+    },
+    "depth=2,facing=east,height=1,side=1": {
+      "model": "parcels_questing:block/pad/12",
+      "y": 90
+    },
+    "depth=2,facing=south,height=1,side=1": {
+      "model": "parcels_questing:block/pad/12",
+      "y": 180
+    },
+    "depth=2,facing=west,height=1,side=1": {
+      "model": "parcels_questing:block/pad/12",
+      "y": 270
+    },
+    "depth=2,facing=north,height=2,side=1": {
+      "model": "parcels_questing:block/pad/12"
+    },
+    "depth=2,facing=east,height=2,side=1": {
+      "model": "parcels_questing:block/pad/12",
+      "y": 90
+    },
+    "depth=2,facing=south,height=2,side=1": {
+      "model": "parcels_questing:block/pad/12",
+      "y": 180
+    },
+    "depth=2,facing=west,height=2,side=1": {
+      "model": "parcels_questing:block/pad/12",
+      "y": 270
+    },
+    "depth=0,facing=north,height=0,side=2": {
+      "model": "parcels_questing:block/pad/20"
+    },
+    "depth=0,facing=east,height=0,side=2": {
+      "model": "parcels_questing:block/pad/20",
+      "y": 90
+    },
+    "depth=0,facing=south,height=0,side=2": {
+      "model": "parcels_questing:block/pad/20",
+      "y": 180
+    },
+    "depth=0,facing=west,height=0,side=2": {
+      "model": "parcels_questing:block/pad/20",
+      "y": 270
+    },
+    "depth=0,facing=north,height=1,side=2": {
+      "model": "parcels_questing:block/pad/20"
+    },
+    "depth=0,facing=east,height=1,side=2": {
+      "model": "parcels_questing:block/pad/20",
+      "y": 90
+    },
+    "depth=0,facing=south,height=1,side=2": {
+      "model": "parcels_questing:block/pad/20",
+      "y": 180
+    },
+    "depth=0,facing=west,height=1,side=2": {
+      "model": "parcels_questing:block/pad/20",
+      "y": 270
+    },
+    "depth=0,facing=north,height=2,side=2": {
+      "model": "parcels_questing:block/pad/20"
+    },
+    "depth=0,facing=east,height=2,side=2": {
+      "model": "parcels_questing:block/pad/20",
+      "y": 90
+    },
+    "depth=0,facing=south,height=2,side=2": {
+      "model": "parcels_questing:block/pad/20",
+      "y": 180
+    },
+    "depth=0,facing=west,height=2,side=2": {
+      "model": "parcels_questing:block/pad/20",
+      "y": 270
+    },
+    "depth=1,facing=north,height=0,side=2": {
+      "model": "parcels_questing:block/pad/21"
+    },
+    "depth=1,facing=east,height=0,side=2": {
+      "model": "parcels_questing:block/pad/21",
+      "y": 90
+    },
+    "depth=1,facing=south,height=0,side=2": {
+      "model": "parcels_questing:block/pad/21",
+      "y": 180
+    },
+    "depth=1,facing=west,height=0,side=2": {
+      "model": "parcels_questing:block/pad/21",
+      "y": 270
+    },
+    "depth=1,facing=north,height=1,side=2": {
+      "model": "parcels_questing:block/pad/21"
+    },
+    "depth=1,facing=east,height=1,side=2": {
+      "model": "parcels_questing:block/pad/21",
+      "y": 90
+    },
+    "depth=1,facing=south,height=1,side=2": {
+      "model": "parcels_questing:block/pad/21",
+      "y": 180
+    },
+    "depth=1,facing=west,height=1,side=2": {
+      "model": "parcels_questing:block/pad/21",
+      "y": 270
+    },
+    "depth=1,facing=north,height=2,side=2": {
+      "model": "parcels_questing:block/pad/21"
+    },
+    "depth=1,facing=east,height=2,side=2": {
+      "model": "parcels_questing:block/pad/21",
+      "y": 90
+    },
+    "depth=1,facing=south,height=2,side=2": {
+      "model": "parcels_questing:block/pad/21",
+      "y": 180
+    },
+    "depth=1,facing=west,height=2,side=2": {
+      "model": "parcels_questing:block/pad/21",
+      "y": 270
+    },
+    "depth=2,facing=north,height=0,side=2": {
+      "model": "parcels_questing:block/pad/22"
+    },
+    "depth=2,facing=east,height=0,side=2": {
+      "model": "parcels_questing:block/pad/22",
+      "y": 90
+    },
+    "depth=2,facing=south,height=0,side=2": {
+      "model": "parcels_questing:block/pad/22",
+      "y": 180
+    },
+    "depth=2,facing=west,height=0,side=2": {
+      "model": "parcels_questing:block/pad/22",
+      "y": 270
+    },
+    "depth=2,facing=north,height=1,side=2": {
+      "model": "parcels_questing:block/pad/22"
+    },
+    "depth=2,facing=east,height=1,side=2": {
+      "model": "parcels_questing:block/pad/22",
+      "y": 90
+    },
+    "depth=2,facing=south,height=1,side=2": {
+      "model": "parcels_questing:block/pad/22",
+      "y": 180
+    },
+    "depth=2,facing=west,height=1,side=2": {
+      "model": "parcels_questing:block/pad/22",
+      "y": 270
+    },
+    "depth=2,facing=north,height=2,side=2": {
+      "model": "parcels_questing:block/pad/22"
+    },
+    "depth=2,facing=east,height=2,side=2": {
+      "model": "parcels_questing:block/pad/22",
+      "y": 90
+    },
+    "depth=2,facing=south,height=2,side=2": {
+      "model": "parcels_questing:block/pad/22",
+      "y": 180
+    },
+    "depth=2,facing=west,height=2,side=2": {
+      "model": "parcels_questing:block/pad/22",
+      "y": 270
+    }
+  }
+}

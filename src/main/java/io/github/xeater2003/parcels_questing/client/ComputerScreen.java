@@ -174,6 +174,9 @@ public class ComputerScreen extends Screen {
             ComputerState.Mail mail = mail();
             if (mail == null) {
                 openMail = null;
+            } else if (mail.type().equals("REPLY")) {
+                button("Reply", WINDOW_X + WINDOW_W - 66, CONTENT_Y + 166, 60, FlatButton.Style.PRIMARY,
+                        () -> minecraft.player.connection.sendCommand("parcels reply " + mail.id()));
             } else if (mail.type().equals("CONTRACT")) {
                 button("Accept", WINDOW_X + WINDOW_W - 66, CONTENT_Y + 166, 60, FlatButton.Style.PRIMARY, () -> send(ComputerAction.Kind.ACCEPT, mail.id()));
                 return;

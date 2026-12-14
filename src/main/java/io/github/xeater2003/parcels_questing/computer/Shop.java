@@ -6,6 +6,7 @@ import io.github.xeater2003.parcels_questing.data.QuestData;
 import io.github.xeater2003.parcels_questing.item.PackageItem;
 import io.github.xeater2003.parcels_questing.mail.Mail;
 import io.github.xeater2003.parcels_questing.progress.Contracts;
+import io.github.xeater2003.parcels_questing.progress.Friendship;
 import io.github.xeater2003.parcels_questing.progress.TeamProgress;
 import io.github.xeater2003.parcels_questing.progress.Teams;
 import net.minecraft.world.item.ItemStack;
@@ -23,17 +24,23 @@ public final class Shop {
         return team.unlockAll || team.level() >= offer.levelRequirement();
     }
 
+    /** The price after the team's friendship discount. */
+    public static long price(TeamProgress team, Offer offer) {
+        return offer.price() - offer.price() * Friendship.discount(team) / 100;
+    }
+
     /** Returns what to tell the buyer. */
     public static String buy(Contracts team, UUID offerId) {
         Offer offer = QuestData.get().offers().stream().filter(o -> o.id().equals(offerId)).findFirst().orElse(null);
         if (offer == null) return "That offer no longer exists";
         if (!available(team.progress, offer)) return "Insufficient Level";
-        if (team.progress.money < offer.price()) return "Insufficient Balance";
+        long price = price(team.progress, offer);
+        if (team.progress.money < price) return "Insufficient Balance";
         int copies = offer.forEveryMember() ? Teams.byId(team.teamId).map(t -> t.getMembers().size()).orElse(1) : 1;
         List<ItemStack> goods = new ArrayList<>();
         for (int i = 0; i < Math.max(1, copies); i++) goods.addAll(Mail.stacks(offer.item(), team.server.registryAccess()));
         if (goods.isEmpty()) return "That item isn't installed";
-        team.setMoney(team.progress.money - offer.price());
+        team.setMoney(team.progress.money - price);
         int size = ModRegistry.PARCEL.get().slots;
         for (int i = 0; i < goods.size(); i += size) {
             team.progress.deliveries.add(PackageItem.sealed(false, goods.subList(i, Math.min(i + size, goods.size())), "Shop"));

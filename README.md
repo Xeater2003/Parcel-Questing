@@ -39,6 +39,24 @@ Later in the game the business goes online: contract e-mails, a shop with next-m
 
 ![A drone lifting off with a box](images/drone.jpg)
 
+## Bigger deliveries
+
+- **Delivery Van:** carries four things at once. Its garage needs a road in front (paths, gravel, stone or concrete), and the van drives along it, bends included.
+- **Cargo Rocket:** carries nine, straight up from its launch pad.
+
+Both take up a 3 × 3 space (the garage is 3 blocks high), and pipes and cables work on any part of them.
+
+The garage needs **Van Keys** and the launch pad a **Rocket Engine**. Neither can be crafted, so you decide which quest (or shop offer) unlocks them.
+
+## Optional extras
+
+All of them can be switched off or changed in the web editor.
+
+- **Rush orders:** a contract can have a deadline, with bonus XP and money for delivering in time. A late one either loses the bonus or is cancelled.
+- **Daily contract:** every in-game day each team gets one small random order from a list you write. It runs out at the next morning delivery.
+- **Trader friendship:** finishing a trader's contracts raises your friendship with them. Each tier can send a gift, take something off shop prices and unlock special contracts.
+- **Replies and choices:** after a contract the trader can ask something. The team picks one of up to three answers, and each can open its own quests while the others stay closed.
+
 ## For modpack creators
 
 Quests, traders, endgame contracts, shop offers, skins and voice recordings are all files in the pack's `config/parcels_questing` folder, with no Java needed. Admin commands cover testing every stage without playing for hours.

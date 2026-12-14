@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "IKI",
+    "SUS"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "K": {
+      "item": "parcels_questing:van_keys"
+    },
+    "U": {
+      "item": "parcels_questing:upgrade_base"
+    },
+    "S": {
+      "item": "minecraft:smooth_stone"
+    }
+  },
+  "result": {
+    "id": "parcels_questing:van_garage",
+    "count": 1
+  }
+}

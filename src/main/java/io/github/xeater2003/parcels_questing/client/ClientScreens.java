@@ -21,6 +21,10 @@ public final class ClientScreens {
         Minecraft.getInstance().setScreen(new ContractScreen(contracts));
     }
 
+    public static void reply(Network.OpenReply reply) {
+        Minecraft.getInstance().setScreen(new ReplyScreen(reply));
+    }
+
     public static void letter(ModRegistry.LetterData letter) {
         Minecraft.getInstance().setScreen(new LetterScreen(letter));
     }

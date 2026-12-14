@@ -73,6 +73,14 @@ final class ContractPanel {
 
         List<Line> lines = new ArrayList<>();
         int width = WIDTH - TEXT_X - 14;
+        if (!view.friendship().isBlank()) {
+            font.split(Component.literal(view.friendship()).withStyle(ChatFormatting.DARK_PURPLE), width)
+                    .forEach(l -> lines.add(new Line(l, -1, false)));
+        }
+        if (!view.note().isBlank()) {
+            font.split(Component.literal(view.note()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), width)
+                    .forEach(l -> lines.add(new Line(l, -1, false)));
+        }
         if (!view.description().isBlank()) {
             font.split(highlighted(view.description(), cueInText ? cue : ""), width).forEach(l -> lines.add(new Line(l, -1, false)));
             lines.add(new Line(FormattedCharSequence.EMPTY, -1, false));

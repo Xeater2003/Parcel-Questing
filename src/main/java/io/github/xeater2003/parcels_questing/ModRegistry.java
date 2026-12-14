@@ -129,7 +129,8 @@ public final class ModRegistry {
                 .displayItems((params, out) -> java.util.stream.Stream.concat(ITEMS.getEntries().stream(),
                                 Logistics.ITEMS.getEntries().stream())
                         // Contracts and letters are empty without their data, so they aren't listed.
-                        .filter(e -> e != CONTRACT && e != LETTER && e != Logistics.DRONE_MODEL)
+                        .filter(e -> e != CONTRACT && e != LETTER && e != Logistics.DRONE_MODEL
+                                && e != Logistics.VAN_MODEL && e != Logistics.ROCKET_MODEL)
                         .forEach(e -> out.accept(e.get())))
                 .build());
     }
